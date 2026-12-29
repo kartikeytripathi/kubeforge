@@ -6,6 +6,12 @@ A webapp for learning Kubernetes and Amazon EKS through hands-on labs. Every con
 
 **Live:** [kubeforge.kartikeytripathi.in](https://kubeforge.kartikeytripathi.in)
 
+> [!WARNING]
+> **Under maintenance — KubeForge is offline while it's being rebuilt.**
+> Every page currently shows a "being rebuilt" notice, and sign-in is turned off. Existing accounts and lab progress are saved and will carry over when the site returns.
+>
+> *Maintainers:* the switch is in `middleware.ts`. Set `MAINTENANCE_MODE=off` in Vercel (Production) and redeploy to bring the site back.
+
 ---
 
 ## Features
