@@ -29,7 +29,7 @@
     "marked": "^18.0.3",
     "monaco-editor": "^0.55.1",
     "mongoose": "^9.14.1",
-    "next": "^14.2.35",
+    "next": "^15.5.29",
     "next-auth": "5.0.0-beta.32",
     "next-mdx-remote": "^6.0.0",
     "postcss": "^8.5.14",
