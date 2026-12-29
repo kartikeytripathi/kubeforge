@@ -2,8 +2,8 @@ import { model, models, Schema } from "mongoose";
 
 const answerSchema = new Schema(
   {
-    questionId: { type: String, required: true },
-    chosen: { type: String, required: true },
+    questionId: { type: String, required: true, maxlength: 64 },
+    chosen: { type: String, required: true, maxlength: 500 },
     correct: { type: Boolean, required: true },
   },
   { _id: false }

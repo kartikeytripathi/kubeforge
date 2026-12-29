@@ -3,33 +3,24 @@ import { auth } from "@/auth";
 import { connectDB } from "@/lib/mongoose";
 import { QuizAttempt } from "@/lib/models/QuizAttempt";
 import { rateLimit } from "@/lib/rateLimit";
+import { parseQuizAttempt } from "@/lib/validate";
 
 const VALID_TIERS = new Set(["beginner", "intermediate", "advanced"]);
-
-type Answer = { questionId: string; chosen: string; correct: boolean };
 
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ ok: false }, { status: 401 });
 
-  if (!rateLimit(`quiz:${session.user.id}`, 10, 60_000)) {
+  if (!(await rateLimit(`quiz:${session.user.id}`, 10, 60_000))) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 
   try {
-    const { tier, score, total, answers } = (await req.json()) as {
-      tier: string;
-      score: number;
-      total: number;
-      answers: Answer[];
-    };
-
-    if (!tier || !VALID_TIERS.has(tier)) {
-      return NextResponse.json({ error: "invalid tier" }, { status: 400 });
+    const body = parseQuizAttempt(await req.json());
+    if (!body || !VALID_TIERS.has(body.tier)) {
+      return NextResponse.json({ error: "invalid request" }, { status: 400 });
     }
-    if (typeof score !== "number" || typeof total !== "number") {
-      return NextResponse.json({ error: "invalid score" }, { status: 400 });
-    }
+    const { tier, score, total, answers } = body;
 
     await connectDB();
     await QuizAttempt.create({
@@ -37,7 +28,7 @@ export async function POST(req: NextRequest) {
       tier,
       score,
       total,
-      answers: answers ?? [],
+      answers,
     });
 
     return NextResponse.json({ ok: true });

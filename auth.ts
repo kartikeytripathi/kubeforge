@@ -3,30 +3,35 @@ import { authConfig } from "./auth.config";
 import { connectDB } from "@/lib/mongoose";
 import { User } from "@/lib/models/User";
 import { Resend } from "resend";
+import { escapeHtml } from "@/lib/validate";
 
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null;
 
-async function notifyNewUser(name: string, email: string, githubId: string) {
+async function notifyNewUser(rawName: string, rawEmail: string, githubId: string, login: string) {
   if (!resend) return;
+  const name  = escapeHtml(rawName);
+  const email = escapeHtml(rawEmail);
+  const gh    = encodeURIComponent(login);
   const to = process.env.ADMIN_EMAIL;
   if (!to) return;
   await resend.emails.send({
     from:    `KubeForge <noreply@${process.env.RESEND_DOMAIN ?? "kubeforge.kartikeytripathi.in"}>`,
     to,
-    subject: `New signup: ${name}`,
+    subject: `New signup: ${rawName}`,
     html: `
       <p><strong>Name:</strong> ${name || "—"}</p>
       <p><strong>Email:</strong> ${email || "—"}</p>
-      <p><strong>GitHub:</strong> <a href="https://github.com/${name}">github.com/${name}</a></p>
-      <p><strong>GitHub ID:</strong> ${githubId}</p>
+      <p><strong>GitHub:</strong> <a href="https://github.com/${gh}">github.com/${escapeHtml(login)}</a></p>
+      <p><strong>GitHub ID:</strong> ${escapeHtml(githubId)}</p>
     `,
   });
 }
 
-async function welcomeNewUser(name: string, email: string) {
+async function welcomeNewUser(rawName: string, email: string) {
   if (!resend || !email) return;
+  const name = escapeHtml(rawName);
   await resend.emails.send({
     from:    `KubeForge <noreply@${process.env.RESEND_DOMAIN ?? "kubeforge.kartikeytripathi.in"}>`,
     to:      email,
@@ -75,7 +80,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             const gh = profile as Record<string, unknown>;
             const displayName = (profile.name || gh.login || "") as string;
             const userEmail   = (profile.email || "") as string;
-            notifyNewUser(displayName, userEmail, account.providerAccountId).catch(() => {});
+            notifyNewUser(displayName, userEmail, account.providerAccountId, String(gh.login ?? "")).catch(() => {});
             welcomeNewUser(displayName, userEmail).catch(() => {});
           }
         } catch {}
