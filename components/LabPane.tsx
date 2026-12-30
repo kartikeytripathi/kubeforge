@@ -194,9 +194,11 @@ interface Props {
   hiddenSetupYaml?: string;
   scenarioHtml: string;
   scenarioText: string;
+  /** Free-play mode: no objectives, verify bar, difficulty or progress tracking. */
+  sandbox?: boolean;
 }
 
-export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenarioText }: Props) {
+export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenarioText, sandbox = false }: Props) {
   const moduleLink = LAB_MODULE_MAP[lab.id] ?? null;
   const certs      = getCatalogLab(lab.id)?.certs ?? [];
   const nextLab    = getNextLab(lab.id);
@@ -271,7 +273,8 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
   );
 
   const handleVerify = useCallback(() => {
-    if (!simulator.current) return;
+    // Sandbox has no objectives; an empty result list would count as a pass.
+    if (sandbox || !simulator.current) return;
     setIsVerifying(true);
     // Always apply current editor content before verifying — the debounce-based
     // auto-apply only fires on edit, so a user who hasn't typed anything yet
@@ -305,7 +308,7 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
       }
       setIsVerifying(false);
     }, 50);
-  }, [simulator, verifier, yaml, lab.id, recordAttempt, recordCompletion]);
+  }, [sandbox, simulator, verifier, yaml, lab.id, recordAttempt, recordCompletion]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -346,10 +349,18 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
               Real-world
             </span>
           )}
-          <span className="shrink-0 rounded-full border border-surface-600 px-2 py-0.5 text-xs text-gray-400 capitalize">
-            {lab.difficulty}
-          </span>
-          <span className="shrink-0 text-xs text-gray-600">~{lab.estimatedMinutes} min</span>
+          {sandbox ? (
+            <span className="shrink-0 rounded-full border border-teal-600/40 bg-teal-600/10 px-2 py-0.5 text-xs text-teal-300">
+              Free play
+            </span>
+          ) : (
+            <>
+              <span className="shrink-0 rounded-full border border-surface-600 px-2 py-0.5 text-xs text-gray-400 capitalize">
+                {lab.difficulty}
+              </span>
+              <span className="shrink-0 text-xs text-gray-600">~{lab.estimatedMinutes} min</span>
+            </>
+          )}
           {certs.length > 0 && (
             <span className="hidden sm:flex items-center gap-1">
               {certs.map((c) => <CertBadge key={c} cert={c} />)}
@@ -396,7 +407,7 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
           >
             <PanelHeader
               icon={<IconScenario />}
-              label={<span className="font-semibold tracking-wide">Scenario</span>}
+              label={<span className="font-semibold tracking-wide">{sandbox ? "Guide" : "Scenario"}</span>}
               right={
                 <button
                   onClick={() => setLeftCollapsed(true)}
@@ -539,6 +550,7 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
       </div>
 
       {/* ── Bottom: verify panel ─────────────────────────────────────────── */}
+      {!sandbox && (
       <div className="shrink-0 border-t border-surface-600 bg-surface-900 px-4 py-3">
         <VerifyPanel
           results={results}
@@ -551,6 +563,7 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
           nextLab={nextLab}
         />
       </div>
+      )}
 
       {/* ── "Why this works →" internals link ───────────────────────────── */}
       {moduleLink && (
