@@ -1,32 +1,10 @@
 import { notFound } from "next/navigation";
-import path from "path";
-import fs from "fs";
 import matter from "gray-matter";
 import { marked } from "marked";
-import { dump } from "js-yaml";
-import type { LabDefinition } from "@/lib/verifiers/types";
+import { buildHiddenSetupYaml, loadLab, loadMdxSource } from "@/lib/lab-content";
 import { LessonClient } from "./LessonClient";
 
 export const dynamic = "force-dynamic";
-
-async function loadLab(id: string): Promise<LabDefinition | null> {
-  const labPath = path.join(process.cwd(), "content", "labs", `${id}.json`);
-  if (!fs.existsSync(labPath)) return null;
-  return JSON.parse(fs.readFileSync(labPath, "utf8")) as LabDefinition;
-}
-
-async function loadMdxSource(id: string): Promise<string | null> {
-  const mdxPath = path.join(process.cwd(), "content", "lessons", `${id}.mdx`);
-  if (!fs.existsSync(mdxPath)) return null;
-  return fs.readFileSync(mdxPath, "utf8");
-}
-
-function buildHiddenSetupYaml(lab: LabDefinition): string | undefined {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const setup = (lab as any).hiddenSetup as unknown[] | undefined;
-  if (!setup || setup.length === 0) return undefined;
-  return setup.map((doc) => dump(doc)).join("---\n");
-}
 
 export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

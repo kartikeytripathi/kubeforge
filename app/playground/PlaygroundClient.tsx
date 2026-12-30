@@ -81,7 +81,7 @@ export function PlaygroundClient() {
       hiddenSetupYaml={STARTER_YAML}
       scenarioHtml={GUIDE_HTML}
       scenarioText={PLAYGROUND.scenario}
-      sandbox
+      mode="sandbox"
     />
   );
 }

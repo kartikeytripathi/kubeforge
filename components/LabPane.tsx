@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 import dynamic from "next/dynamic";
 import { ClusterCanvas } from "./ClusterCanvas";
 import { VerifyPanel } from "./VerifyPanel";
@@ -194,11 +194,18 @@ interface Props {
   hiddenSetupYaml?: string;
   scenarioHtml: string;
   scenarioText: string;
-  /** Free-play mode: no objectives, verify bar, difficulty or progress tracking. */
-  sandbox?: boolean;
+  /**
+   * lab: normal lesson. sandbox: free play, nothing verified or tracked.
+   * exam: no hints, no feedback, no progress tracking; the exam grades via gradeRef.
+   */
+  mode?: "lab" | "sandbox" | "exam";
+  /** Exam mode: set to a function that runs this task's verifier on its current cluster. */
+  gradeRef?: MutableRefObject<(() => ObjectiveResult[]) | null>;
 }
 
-export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenarioText, sandbox = false }: Props) {
+export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenarioText, mode = "lab", gradeRef }: Props) {
+  const sandbox = mode === "sandbox";
+  const exam    = mode === "exam";
   const moduleLink = LAB_MODULE_MAP[lab.id] ?? null;
   const certs      = getCatalogLab(lab.id)?.certs ?? [];
   const nextLab    = getNextLab(lab.id);
@@ -273,8 +280,9 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
   );
 
   const handleVerify = useCallback(() => {
-    // Sandbox has no objectives; an empty result list would count as a pass.
-    if (sandbox || !simulator.current) return;
+    // Only real lessons verify: sandbox has no objectives (an empty list would count as a
+    // pass) and exams grade everything at the end instead.
+    if (mode !== "lab" || !simulator.current) return;
     setIsVerifying(true);
     // Always apply current editor content before verifying — the debounce-based
     // auto-apply only fires on edit, so a user who hasn't typed anything yet
@@ -308,7 +316,28 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
       }
       setIsVerifying(false);
     }, 50);
-  }, [sandbox, simulator, verifier, yaml, lab.id, recordAttempt, recordCompletion]);
+  }, [mode, simulator, verifier, yaml, lab.id, recordAttempt, recordCompletion]);
+
+  // Exam grading hook. Like handleVerify it applies the manifest and lets the cluster settle,
+  // but only an edited manifest counts as an answer: applying the untouched starter would
+  // award points for objectives the starter already meets. Changes made with kubectl count
+  // either way, since they live in the cluster.
+  useEffect(() => {
+    if (!gradeRef) return;
+    gradeRef.current = () => {
+      const sim = simulator.current;
+      if (!sim) return [];
+      if (yaml !== lab.starterYaml) {
+        try {
+          sim.apply(yaml);
+        } catch {
+          /* invalid YAML: grade whatever the cluster already holds */
+        }
+      }
+      for (let i = 0; i < 6; i++) sim.tick();
+      return verifier(sim, yaml);
+    };
+  }, [gradeRef, simulator, verifier, yaml, lab.starterYaml]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -550,7 +579,7 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
       </div>
 
       {/* ── Bottom: verify panel ─────────────────────────────────────────── */}
-      {!sandbox && (
+      {mode === "lab" && (
       <div className="shrink-0 border-t border-surface-600 bg-surface-900 px-4 py-3">
         <VerifyPanel
           results={results}
@@ -566,7 +595,7 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
       )}
 
       {/* ── "Why this works →" internals link ───────────────────────────── */}
-      {moduleLink && (
+      {moduleLink && !exam && (
         <div className="shrink-0 border-t border-surface-700/50 bg-surface-900 px-4 py-2 flex items-center gap-2 min-w-0">
           <span className="shrink-0 text-[10px] font-mono text-gray-700 uppercase tracking-wider">
             Internals

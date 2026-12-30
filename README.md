@@ -20,6 +20,7 @@ A webapp for learning Kubernetes and Amazon EKS through hands-on labs. Every con
 - **41 hands-on labs** across 4 phases (Phase A → D)
 - **Certification tags** — every lab is tagged CKA / CKAD / CKS / EKS; filter the curriculum by exam and see progress per certification
 - **Next Lab button** — once every objective passes, jump straight to the next lab
+- **Exam mode** — timed CKA / CKAD / CKS exams drawn at random from the tagged labs: no hints or feedback while running, graded per objective against the real pass mark, solutions afterwards, best score per exam
 - **Playground** — free-play sandbox: a running Deployment + Service to edit, break and inspect with kubectl; no objectives, nothing tracked
 - **Automated lab verification** — pass/fail in milliseconds, not multiple choice
 - **"Why this works →" footer** — every lab links to the relevant K8s Internals module section explaining the underlying mechanism
