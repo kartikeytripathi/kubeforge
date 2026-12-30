@@ -51,6 +51,7 @@ export function YamlEditor({ value, onChange, readOnly = false }: Props) {
             wordWrap: "on",
             renderWhitespace: "boundary",
             padding: { top: 8, bottom: 8 },
+            automaticLayout: true,
           }}
           loading={
             <div className="flex h-full items-center justify-center text-sm text-gray-500">
