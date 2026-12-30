@@ -3,7 +3,7 @@ import path from "path";
 import fs from "fs";
 import matter from "gray-matter";
 import { marked } from "marked";
-import yaml from "js-yaml";
+import { dump } from "js-yaml";
 import type { LabDefinition } from "@/lib/verifiers/types";
 import { LessonClient } from "./LessonClient";
 
@@ -25,7 +25,7 @@ function buildHiddenSetupYaml(lab: LabDefinition): string | undefined {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const setup = (lab as any).hiddenSetup as unknown[] | undefined;
   if (!setup || setup.length === 0) return undefined;
-  return setup.map((doc) => yaml.dump(doc)).join("---\n");
+  return setup.map((doc) => dump(doc)).join("---\n");
 }
 
 export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {

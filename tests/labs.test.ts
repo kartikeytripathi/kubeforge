@@ -10,7 +10,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
 import path from "path";
-import yaml from "js-yaml";
+import { dump } from "js-yaml";
 import { ClusterSimulator } from "@/lib/simulator";
 
 // ── Dynamic verifier import map ───────────────────────────────────────────────
@@ -79,7 +79,7 @@ const TICKS = 20;
 function buildSim(hiddenDocs: unknown[], applyYamlStr: string): ClusterSimulator {
   const sim = new ClusterSimulator();
   if (hiddenDocs.length > 0) {
-    const hiddenYaml = hiddenDocs.map((d) => yaml.dump(d)).join("---\n");
+    const hiddenYaml = hiddenDocs.map((d) => dump(d)).join("---\n");
     sim.apply(hiddenYaml);
   }
   sim.apply(applyYamlStr);

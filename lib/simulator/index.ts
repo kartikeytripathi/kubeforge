@@ -1,4 +1,4 @@
-import yaml from "js-yaml";
+import { loadAll } from "js-yaml";
 import type {
   ClusterState,
   SimNode,
@@ -610,7 +610,7 @@ export class ClusterSimulator {
 
   /** Apply one or more YAML manifests (multi-doc separated by ---) */
   apply(rawYaml: string): void {
-    const docs = yaml.loadAll(rawYaml) as unknown[];
+    const docs = loadAll(rawYaml) as unknown[];
     for (const doc of docs) {
       if (doc && typeof doc === "object") {
         applyManifest(this.state, doc);
