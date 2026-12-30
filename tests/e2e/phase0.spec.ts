@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { authSecret, signIn } from "./auth";
 
 test.describe("Phase 0 — Scaffolding", () => {
   test("home page renders KubeForge heading", async ({ page }) => {
@@ -6,8 +7,11 @@ test.describe("Phase 0 — Scaffolding", () => {
     await expect(page.getByRole("heading", { name: /KubeForge/i })).toBeVisible();
   });
 
-  test("EKS toggle flips state from Vanilla K8s to EKS Mode", async ({ page }) => {
-    await page.goto("/");
+  // The app shell (top nav + sidebar) only renders for signed-in users.
+  test("EKS toggle flips state from Vanilla K8s to EKS Mode", async ({ page, baseURL }) => {
+    test.skip(!authSecret(), "needs AUTH_SECRET to mint a session");
+    await signIn(page, baseURL!);
+    await page.goto("/curriculum");
     const toggle = page.getByTestId("eks-toggle");
 
     await expect(toggle).toHaveText(/Vanilla K8s/i);
@@ -19,8 +23,10 @@ test.describe("Phase 0 — Scaffolding", () => {
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("sidebar navigation links are present", async ({ page }) => {
-    await page.goto("/");
+  test("sidebar navigation links are present", async ({ page, baseURL }) => {
+    test.skip(!authSecret(), "needs AUTH_SECRET to mint a session");
+    await signIn(page, baseURL!);
+    await page.goto("/curriculum");
     await expect(page.getByRole("link", { name: /Curriculum/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /Progress/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /Settings/i })).toBeVisible();

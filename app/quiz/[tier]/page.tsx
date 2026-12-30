@@ -23,8 +23,8 @@ function loadQuestions(tier: string): Question[] {
   return JSON.parse(fs.readFileSync(p, "utf8")) as Question[];
 }
 
-export default async function QuizTierPage({ params }: { params: { tier: string } }) {
-  const { tier } = params;
+export default async function QuizTierPage({ params }: { params: Promise<{ tier: string }> }) {
+  const { tier } = await params;
   if (!VALID_TIERS.has(tier)) return notFound();
 
   const session = await auth();

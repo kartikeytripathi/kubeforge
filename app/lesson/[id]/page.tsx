@@ -28,8 +28,8 @@ function buildHiddenSetupYaml(lab: LabDefinition): string | undefined {
   return setup.map((doc) => yaml.dump(doc)).join("---\n");
 }
 
-export default async function LessonPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const [lab, mdxSource] = await Promise.all([loadLab(id), loadMdxSource(id)]);
 
   if (!lab || !mdxSource) return notFound();

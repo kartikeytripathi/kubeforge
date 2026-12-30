@@ -2,13 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { YamlEditor } from "./YamlEditor";
 import { ClusterCanvas } from "./ClusterCanvas";
 import { VerifyPanel } from "./VerifyPanel";
 import { useSimulator } from "@/hooks/useSimulator";
 import { useProgressStore } from "@/lib/progress-store";
 import type { LabDefinition, ObjectiveResult, VerifierFn } from "@/lib/verifiers/types";
 import { LAB_MODULE_MAP, isModuleLive } from "@/lib/lab-module-map";
+
+// Monaco touches `window` at import time, so the editor must never load on the server.
+const YamlEditor = dynamic(
+  () => import("./YamlEditor").then((m) => m.YamlEditor),
+  { ssr: false }
+);
 
 const KubectlTerminal = dynamic(
   () => import("./KubectlTerminal").then((m) => m.KubectlTerminal),
