@@ -17,7 +17,9 @@ A webapp for learning Kubernetes and Amazon EKS through hands-on labs. Every con
 ## Features
 
 - **In-browser Kubernetes cluster** — real `kubectl` commands, no cloud account needed
-- **39 hands-on labs** across 4 phases (Phase A → D)
+- **41 hands-on labs** across 4 phases (Phase A → D)
+- **Certification tags** — every lab is tagged CKA / CKAD / CKS / EKS; filter the curriculum by exam and see progress per certification
+- **Next Lab button** — once every objective passes, jump straight to the next lab
 - **Automated lab verification** — pass/fail in milliseconds, not multiple choice
 - **"Why this works →" footer** — every lab links to the relevant K8s Internals module section explaining the underlying mechanism
 - **K8s Internals modules** — deep-dive guides in `modules/` covering the 10 core internals topics; Module 2 (etcd) live with guide, hands-on lab, and slide deck
@@ -112,7 +114,7 @@ A webapp for learning Kubernetes and Amazon EKS through hands-on labs. Every con
 | # | Feature | Status | Description |
 |---|---|---|---|
 | [#10](https://github.com/kartikeytripathi/kubeforge/issues/10) | **K8s Internals Mastery integration** | ✅ shipped | "Why this works →" footer on every lab; Module 2 (etcd) guide + lab + slides live; c10 diagnostic lab; Phase E syllabus specced in `docs/phase-e-syllabus.md` |
-| [#11](https://github.com/kartikeytripathi/kubeforge/issues/11) | **Next Lab button** | planned | After all objectives pass, a button appears to jump directly to the next lab without going back to the curriculum |
+| [#11](https://github.com/kartikeytripathi/kubeforge/issues/11) | **Next Lab button** | ✅ shipped | After all objectives pass, a button appears to jump directly to the next lab without going back to the curriculum |
 | [#12](https://github.com/kartikeytripathi/kubeforge/issues/12) | **Real Cluster Mode** | planned | Opt-in toggle per lab — provisions an isolated vCluster per session, pipes a live `kubectl` terminal (xterm.js) into the lab UI, verifier queries the real cluster instead of the simulator |
 
 ---

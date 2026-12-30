@@ -102,7 +102,9 @@ export function LessonClient({ lab, labId, hiddenSetupYaml, scenarioHtml, scenar
   const verifier = VERIFIERS[labId] ?? noopVerifier;
 
   return (
+    // key: a fresh LabPane (editor, simulator, timers) when "Next lab" changes the route
     <LabPane
+      key={labId}
       lab={lab}
       verifier={verifier}
       hiddenSetupYaml={hiddenSetupYaml}

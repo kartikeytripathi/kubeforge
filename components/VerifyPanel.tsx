@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ObjectiveResult } from "@/lib/verifiers/types";
 
 interface Props {
@@ -10,6 +11,8 @@ interface Props {
   failCount: number;
   hints: { revealAfterMs?: number; text: string }[];
   elapsedMs: number;
+  /** Lab to offer once every objective passes; null on the last lab. */
+  nextLab?: { id: string; title: string } | null;
 }
 
 export function VerifyPanel({
@@ -20,6 +23,7 @@ export function VerifyPanel({
   failCount,
   hints,
   elapsedMs,
+  nextLab,
 }: Props) {
   const passed = results?.every((r) => r.passed) ?? false;
   const visibleHints = hints.filter((h) => !h.revealAfterMs || elapsedMs >= h.revealAfterMs);
@@ -47,6 +51,25 @@ export function VerifyPanel({
 
         {passed && (
           <span className="text-sm font-semibold text-green-400">✓ All objectives passed!</span>
+        )}
+
+        {passed && nextLab !== undefined && (
+          <Link
+            href={nextLab ? `/lesson/${nextLab.id}` : "/curriculum"}
+            className="ml-auto flex min-w-0 items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 transition-colors"
+          >
+            {nextLab ? (
+              <>
+                <span className="shrink-0">Next lab</span>
+                <span className="hidden truncate font-normal text-green-100 sm:inline">
+                  {nextLab.id.toUpperCase()} · {nextLab.title}
+                </span>
+                <span className="shrink-0">→</span>
+              </>
+            ) : (
+              <span>All labs done: back to curriculum →</span>
+            )}
+          </Link>
         )}
       </div>
 
