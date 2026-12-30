@@ -1,7 +1,6 @@
 import NextAuth from "next-auth";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { authConfig } from "./auth.config";
-import { CUDDLE_BUILDER_WEBP } from "./lib/mascot/cuddle";
 import { ROAM_CSS, roamHtml } from "./lib/mascot/roam";
 
 // ── Maintenance mode ────────────────────────────────────────────────────────
@@ -42,7 +41,14 @@ const PAGE = `<!DOCTYPE html>
   <p>If you signed up already, thank you. Your account and progress are saved and will be there when KubeForge comes back.</p>
   <p><code>$ kubectl rollout status deploy/kubeforge</code><br>Waiting for rollout to finish…</p>
 </main>
-${roamHtml(CUDDLE_BUILDER_WEBP, "Cuddle, the KubeForge mascot: a brown tabby cat in a yellow hard hat, holding a wrench")}
+${roamHtml({
+  walkSrc: "/mascot/cuddle-walk.webp",
+  idleSrc: "/mascot/cuddle-idle.webp",
+  width: 378,
+  height: 240,
+  strideSpeed: 0.26, // measured from the walk loop so the paws don't slide
+  alt: "Cuddle, the KubeForge mascot: a brown tabby cat in a yellow hard hat, wandering around",
+})}
 </body>
 </html>`;
 
@@ -84,6 +90,6 @@ export default function middleware(req: NextRequest, ev: NextFetchEvent) {
 }
 
 export const config = {
-  // Everything except Next.js build assets and the favicon.
-  matcher: ["/((?!_next/static|_next/image|icon|favicon.ico).*)"],
+  // Everything except build assets, the favicon and the mascot animations.
+  matcher: ["/((?!_next/static|_next/image|icon|favicon.ico|mascot/).*)"],
 };
