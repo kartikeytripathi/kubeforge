@@ -15,7 +15,7 @@ test.describe("Exam mode", () => {
   test("timed CKS exam: no feedback while running, graded at the end", async ({ page, baseURL }) => {
     await signIn(page, baseURL!);
     const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("pageerror", (e) => errors.push(page.url() + " :: " + e.message.slice(0, 80)));
 
     await page.goto("/exam");
     await expect(page.getByText("Not attempted yet").first()).toBeVisible();

@@ -270,12 +270,27 @@ function GitHubIcon({ className }: { className?: string }) {
   );
 }
 
+/**
+ * Where to land after signing in: the protected page that sent the visitor here
+ * (?callbackUrl=…), if it is on this site; otherwise the dashboard.
+ */
+function returnPath(): string {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("callbackUrl");
+    if (!raw) return "/";
+    const url = new URL(raw, window.location.origin);
+    return url.origin === window.location.origin ? url.pathname + url.search + url.hash : "/";
+  } catch {
+    return "/";
+  }
+}
+
 function SignInButton({ size = "lg" }: { size?: "sm" | "lg" }) {
   const [loading, setLoading] = useState(false);
 
   function handleClick() {
     setLoading(true);
-    signIn("github");
+    signIn("github", { redirectTo: returnPath() });
   }
 
   return (

@@ -13,6 +13,11 @@ export const authConfig: NextAuthConfig = {
   ],
   session: { strategy: "jwt" },
   callbacks: {
+    // middleware.ts runs Auth.js only on protected routes, so this gates exactly those:
+    // a signed-out visitor is sent to pages.signIn ("/") with ?callbackUrl=<the page>.
+    authorized({ auth }) {
+      return !!auth?.user;
+    },
     jwt({ token, account }) {
       if (account?.providerAccountId) {
         token.id = account.providerAccountId;

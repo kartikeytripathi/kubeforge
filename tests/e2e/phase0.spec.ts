@@ -32,10 +32,12 @@ test.describe("Phase 0 — Scaffolding", () => {
     await expect(page.getByRole("link", { name: /Settings/i })).toBeVisible();
   });
 
-  test("curriculum page renders phase list", async ({ page }) => {
+  test("curriculum page renders phase list", async ({ page, baseURL }) => {
+    test.skip(!authSecret(), "needs AUTH_SECRET to mint a session");
+    await signIn(page, baseURL!);
     await page.goto("/curriculum");
     await expect(page.getByRole("heading", { name: /Curriculum/i })).toBeVisible();
-    await expect(page.getByText(/Phase A/i)).toBeVisible();
-    await expect(page.getByText(/Phase D/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Phase A/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Phase D/ })).toBeVisible();
   });
 });
