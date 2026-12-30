@@ -53,6 +53,18 @@ export const PHASES: CatalogPhase[] = [
     ],
   },
   {
+    id: "T",
+    title: "Phase T — Troubleshooting",
+    labs: [
+      { id: "t1", title: "ImagePullBackOff: the tag that never shipped", certs: ["CKA"] },
+      { id: "t2", title: "CrashLoopBackOff: the probe that kills healthy pods", certs: ["CKA"] },
+      { id: "t3", title: "Pending: a CPU request no node can fit", certs: ["CKA"] },
+      { id: "t4", title: "Pending: every node is tainted", certs: ["CKA"] },
+      { id: "t5", title: "Service with no endpoints", certs: ["CKA"] },
+      { id: "t6", title: "CreateContainerConfigError: the missing ConfigMap key", certs: ["CKA"] },
+    ],
+  },
+  {
     id: "C",
     title: "Phase C — Advanced K8s",
     labs: [
@@ -90,6 +102,16 @@ export const PHASES: CatalogPhase[] = [
 ];
 
 export const ALL_LABS: CatalogLab[] = PHASES.flatMap((p) => p.labs);
+
+export const ALL_LAB_IDS: string[] = ALL_LABS.map((l) => l.id);
+
+/** Share of a certification's tagged labs that are done, as a whole percentage. */
+export function certReadiness(cert: Cert, completedIds: Iterable<string>): number {
+  const done = new Set(completedIds);
+  const tagged = ALL_LABS.filter((l) => l.certs.includes(cert));
+  if (tagged.length === 0) return 0;
+  return Math.round((tagged.filter((l) => done.has(l.id)).length / tagged.length) * 100);
+}
 
 export function getCatalogLab(id: string): CatalogLab | undefined {
   return ALL_LABS.find((l) => l.id === id.toLowerCase());

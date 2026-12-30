@@ -8,30 +8,8 @@ import {
   getCkaReadiness,
   getEksReadiness,
 } from "@/lib/progress-store";
+import { PHASES } from "@/lib/catalog";
 
-const PHASE_A_LABS = [
-  { id: "a1", title: "Pods, containers, restartPolicy" },
-  { id: "a2", title: "ReplicaSets and Deployments" },
-  { id: "a3", title: "Services: ClusterIP, NodePort, LoadBalancer" },
-  { id: "a4", title: "ConfigMaps and Secrets" },
-  { id: "a5", title: "Volumes, PV, PVC, StorageClasses" },
-  { id: "a6", title: "Namespaces and labels/selectors" },
-  { id: "a7", title: "Multi-resource stacks" },
-  { id: "a8", title: "Boss Lab — Production incident" },
-];
-
-const PHASE_B_LABS = [
-  { id: "b1", title: "Liveness, Readiness & Startup Probes" },
-  { id: "b2", title: "Resource Requests & Limits" },
-  { id: "b3", title: "Taints & Tolerations" },
-  { id: "b4", title: "StatefulSets & Stable Identity" },
-  { id: "b5", title: "DaemonSets" },
-  { id: "b6", title: "Jobs & CronJobs" },
-  { id: "b7", title: "Ingress" },
-  { id: "b8", title: "RBAC: ServiceAccounts, Roles, RoleBindings" },
-  { id: "b9", title: "HorizontalPodAutoscaler" },
-  { id: "b10", title: "Boss Lab — Three production failures" },
-];
 
 function LabRow({ id, title, completions, attempts }: {
   id: string; title: string;
@@ -86,8 +64,8 @@ export default function ProgressPage() {
 
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "CKA Readiness", value: `${ckaReadiness}%`, sub: `${completedLabIds.filter((id) => id.startsWith("a") || id.startsWith("b")).length} labs done`, color: "text-teal-400" },
-          { label: "EKS Readiness", value: `${eksReadiness}%`, sub: "Phase D unlocks next", color: "text-blue-400" },
+          { label: "CKA Readiness", value: `${ckaReadiness}%`, sub: "of CKA-tagged labs done", color: "text-teal-400" },
+          { label: "EKS Readiness", value: `${eksReadiness}%`, sub: "of EKS-tagged labs done", color: "text-blue-400" },
           { label: "Current Streak", value: `${streak}`, sub: `day${streak !== 1 ? "s" : ""} in a row`, color: "text-amber-400" },
         ].map((stat) => (
           <div key={stat.label} className="rounded-xl border border-surface-600 bg-surface-800 p-6">
@@ -98,10 +76,7 @@ export default function ProgressPage() {
         ))}
       </div>
 
-      {[
-        { title: "Phase A — Foundations", labs: PHASE_A_LABS },
-        { title: "Phase B — Production K8s", labs: PHASE_B_LABS },
-      ].map(({ title, labs }) => (
+      {PHASES.map(({ title, labs }) => (
         <section key={title} className="space-y-2">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-400">{title}</h2>
           <div className="rounded-xl border border-surface-600 bg-surface-800 divide-y divide-surface-700">

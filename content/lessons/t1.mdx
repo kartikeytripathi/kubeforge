@@ -1,0 +1,50 @@
+---
+title: "Troubleshooting: ImagePullBackOff"
+phase: "T"
+lessonId: "t1"
+---
+
+## The troubleshooting loop
+
+Every lab in this phase uses the same four commands, in the same order. They answer four questions:
+
+| Question | Command |
+|---|---|
+| What state is it in? | `kubectl get pods` |
+| Why? | `kubectl describe pod <name>` (read **Events** at the bottom) |
+| What did the app say? | `kubectl logs <name>` |
+| What is it asking for? | Read the manifest, then compare it with the cluster (`kubectl get … -o yaml`, `--show-labels`, `get endpoints`) |
+
+Start from `get` and work down. Most incidents are solved at `describe`.
+
+## What ImagePullBackOff means
+
+Before a container can start, the kubelet on the node pulls its image from a registry. If the pull fails, the pod shows `ErrImagePull`, then `ImagePullBackOff` while the kubelet waits longer and longer between retries, up to five minutes.
+
+The pod stays **Pending**: nothing has run, so `kubectl logs` has nothing to show.
+
+## Common causes
+
+| Cause | What `describe` says |
+|---|---|
+| Tag doesn't exist (typo, never pushed, deleted) | `manifest unknown` or `not found` |
+| Repository name misspelt (`ngnix`) | `repository does not exist or may require 'docker login'` |
+| Private registry, no credentials | `pull access denied` / `401 Unauthorized`: add `imagePullSecrets` |
+| Node can't reach the registry | `i/o timeout` / `dial tcp`: a network or proxy problem, not the manifest |
+
+## Fixing it
+
+Fix the image reference in the **Deployment**, not in individual pods: the Deployment creates a new ReplicaSet and replaces the broken pods for you.
+
+```yaml
+containers:
+- name: nginx
+  image: nginx:1.25   # a tag that exists
+```
+
+In production, prefer immutable tags or digests (`nginx@sha256:…`) over moving tags like `latest`, so a rollback lands on exactly the image that worked before.
+
+## Further reading
+
+- [Images: pull policy and private registries](https://kubernetes.io/docs/concepts/containers/images/)
+- [Debug running pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/)

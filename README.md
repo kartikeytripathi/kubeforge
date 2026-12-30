@@ -17,7 +17,8 @@ A webapp for learning Kubernetes and Amazon EKS through hands-on labs. Every con
 ## Features
 
 - **In-browser Kubernetes cluster** — real `kubectl` commands, no cloud account needed
-- **41 hands-on labs** across 4 phases (Phase A → D)
+- **47 hands-on labs** across 5 phases (A, B, T, C, D)
+- **Troubleshooting track** — six labs that start broken (ImagePullBackOff, a liveness probe killing healthy pods, Pending on CPU requests and on taints, a Service with no endpoints, CreateContainerConfigError); diagnose with `kubectl get / describe / logs / get endpoints`, then fix
 - **Certification tags** — every lab is tagged CKA / CKAD / CKS / EKS; filter the curriculum by exam and see progress per certification
 - **Next Lab button** — once every objective passes, jump straight to the next lab
 - **Exam mode** — timed CKA / CKAD / CKS exams drawn at random from the tagged labs: no hints or feedback while running, graded per objective against the real pass mark, solutions afterwards, best score per exam
@@ -39,12 +40,13 @@ A webapp for learning Kubernetes and Amazon EKS through hands-on labs. Every con
 
 ## Labs
 
-39 labs across 4 phases, all available on the [curriculum page](https://kubeforge.kartikeytripathi.in/curriculum).
+47 labs across 5 phases, all available on the [curriculum page](https://kubeforge.kartikeytripathi.in/curriculum).
 
 | Phase | Title | Labs |
 |---|---|---|
 | **A** | Foundations (Vanilla K8s) | A1–A8 (8 labs) |
 | **B** | Production K8s | B1–B10 (10 labs) |
+| **T** | Troubleshooting | T1–T6 (6 labs) |
 | **C** | Advanced K8s | C1–C10 (10 labs) |
 | **D** | EKS Deep Track | D1–D13 (13 labs) |
 
@@ -75,6 +77,19 @@ A webapp for learning Kubernetes and Amazon EKS through hands-on labs. Every con
 | B8 | RBAC — ServiceAccounts, Roles, RoleBindings | |
 | B9 | HorizontalPodAutoscaler | |
 | B10 | Boss Lab — Three production failures | 🔥 |
+
+### Phase T — Troubleshooting
+
+Each lab starts with the cluster already broken. Work out why from `kubectl`, then fix the manifest.
+
+| ID | Title | Incident |
+|---|---|---|
+| T1 | ImagePullBackOff: the tag that never shipped | 🔥 |
+| T2 | CrashLoopBackOff: the probe that kills healthy pods | 🔥 |
+| T3 | Pending: a CPU request no node can fit | 🔥 |
+| T4 | Pending: every node is tainted | 🔥 |
+| T5 | Service with no endpoints | 🔥 |
+| T6 | CreateContainerConfigError: the missing ConfigMap key | 🔥 |
 
 ### Phase C — Advanced K8s
 
@@ -161,7 +176,7 @@ kubeforge/
 │   ├── curriculum/               # Phase/lesson browser
 │   ├── progress/                 # Heatmap + readiness gauges
 │   ├── settings/                 # Keyboard shortcuts, storage info
-│   ├── sitemap.ts                # Auto-generated sitemap.xml (47 URLs)
+│   ├── sitemap.ts                # Auto-generated sitemap.xml (one URL per lab)
 │   └── robots.ts                 # Auto-generated robots.txt
 ├── components/
 │   ├── LandingPage.tsx           # Animated landing page (unauthenticated)

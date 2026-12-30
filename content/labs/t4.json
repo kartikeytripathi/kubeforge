@@ -1,0 +1,98 @@
+{
+  "id": "t4",
+  "title": "Pending: every node is tainted",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 15,
+  "realWorldIncident": true,
+  "scenario": "During a migration window the platform team tainted every node with `workload=batch:NoSchedule`, so only batch jobs land on them. The nightly `report-gen` pod is a batch job, but it has been Pending ever since. Get it running without removing the taints: other teams' pods must stay off these nodes.",
+  "hiddenSetup": [
+    {
+      "kind": "Node",
+      "metadata": {
+        "name": "sim-node-1"
+      },
+      "spec": {
+        "taints": [
+          {
+            "key": "workload",
+            "value": "batch",
+            "effect": "NoSchedule"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "Node",
+      "metadata": {
+        "name": "sim-node-2"
+      },
+      "spec": {
+        "taints": [
+          {
+            "key": "workload",
+            "value": "batch",
+            "effect": "NoSchedule"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "name": "report-gen",
+        "namespace": "default",
+        "labels": {
+          "app": "report-gen"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "report",
+            "image": "busybox:1.36",
+            "command": [
+              "sh",
+              "-c",
+              "sleep 3600"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "starterYaml": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: report-gen\n  namespace: default\n  labels:\n    app: report-gen\nspec:\n  containers:\n  - name: report\n    image: busybox:1.36\n    command: [\"sh\", \"-c\", \"sleep 3600\"]\n",
+  "objectives": [
+    {
+      "id": "pod-exists",
+      "description": "Pod `report-gen` exists in the `default` namespace"
+    },
+    {
+      "id": "has-toleration",
+      "description": "The pod tolerates `workload=batch:NoSchedule`"
+    },
+    {
+      "id": "pod-running",
+      "description": "Pod phase is `Running`"
+    },
+    {
+      "id": "taints-kept",
+      "description": "Both nodes still carry the `workload=batch:NoSchedule` taint"
+    }
+  ],
+  "hints": [
+    {
+      "revealAfterMs": 60000,
+      "text": "Run `kubectl describe pod report-gen`. The event says `0/2 nodes are available: 2 node(s) had untolerated taint(s)`."
+    },
+    {
+      "revealAfterMs": 120000,
+      "text": "`kubectl describe node sim-node-1` shows the taint. A pod that should run on tainted nodes needs a matching `tolerations` entry."
+    },
+    {
+      "revealAfterMs": 180000,
+      "text": "Add this under `spec` (next to `containers`):\n  tolerations:\n  - key: workload\n    operator: Equal\n    value: batch\n    effect: NoSchedule"
+    }
+  ],
+  "solution": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: report-gen\n  namespace: default\n  labels:\n    app: report-gen\nspec:\n  tolerations:\n  - key: workload\n    operator: Equal\n    value: batch\n    effect: NoSchedule\n  containers:\n  - name: report\n    image: busybox:1.36\n    command: [\"sh\", \"-c\", \"sleep 3600\"]\n"
+}

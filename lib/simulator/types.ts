@@ -448,6 +448,8 @@ export interface ClusterEvent {
   message: string;
   involvedObject: { kind: string; name: string; namespace?: string };
   timestamp: number;
+  /** How many times this event has repeated (kubectl shows it as "(x3 over 2s)"). */
+  count?: number;
 }
 
 // ─── Phase C / D types ────────────────────────────────────────────────────────

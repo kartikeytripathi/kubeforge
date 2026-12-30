@@ -1,0 +1,95 @@
+{
+  "id": "t6",
+  "title": "CreateContainerConfigError: the missing ConfigMap key",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 15,
+  "realWorldIncident": true,
+  "scenario": "The `payments` pod never starts: no logs, no restarts, just an error status. A teammate recently tidied up the `payments-config` ConfigMap. Find out what the container is waiting for and fix it, keeping `DB_HOST` sourced from the ConfigMap rather than hard-coded.",
+  "hiddenSetup": [
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "payments-config",
+        "namespace": "default"
+      },
+      "data": {
+        "DATABASE_HOST": "db.payments.svc.cluster.local",
+        "LOG_LEVEL": "info"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "name": "payments",
+        "namespace": "default",
+        "labels": {
+          "app": "payments"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "payments",
+            "image": "nginx:1.25",
+            "env": [
+              {
+                "name": "DB_HOST",
+                "valueFrom": {
+                  "configMapKeyRef": {
+                    "name": "payments-config",
+                    "key": "DB_HOST"
+                  }
+                }
+              },
+              {
+                "name": "LOG_LEVEL",
+                "valueFrom": {
+                  "configMapKeyRef": {
+                    "name": "payments-config",
+                    "key": "LOG_LEVEL"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "starterYaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: payments-config\n  namespace: default\ndata:\n  DATABASE_HOST: db.payments.svc.cluster.local\n  LOG_LEVEL: info\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: payments\n  namespace: default\n  labels:\n    app: payments\nspec:\n  containers:\n  - name: payments\n    image: nginx:1.25\n    env:\n    - name: DB_HOST\n      valueFrom:\n        configMapKeyRef:\n          name: payments-config\n          key: DB_HOST\n    - name: LOG_LEVEL\n      valueFrom:\n        configMapKeyRef:\n          name: payments-config\n          key: LOG_LEVEL\n",
+  "objectives": [
+    {
+      "id": "pod-exists",
+      "description": "Pod `payments` exists in the `default` namespace"
+    },
+    {
+      "id": "no-config-error",
+      "description": "The container is not in `CreateContainerConfigError`"
+    },
+    {
+      "id": "pod-running",
+      "description": "Pod phase is `Running`"
+    },
+    {
+      "id": "from-configmap",
+      "description": "`DB_HOST` is still read from ConfigMap `payments-config`"
+    }
+  ],
+  "hints": [
+    {
+      "revealAfterMs": 60000,
+      "text": "`kubectl get pods` shows `CreateContainerConfigError`: the kubelet couldn't build the container's configuration, so the container never started (which is why there are no logs)."
+    },
+    {
+      "revealAfterMs": 120000,
+      "text": "`kubectl describe pod payments` shows the exact message: `couldn't find key DB_HOST in ConfigMap default/payments-config`."
+    },
+    {
+      "revealAfterMs": 180000,
+      "text": "The ConfigMap now calls the key `DATABASE_HOST`. Point the env var at it (`key: DATABASE_HOST`), or add a `DB_HOST` key back to the ConfigMap."
+    }
+  ],
+  "solution": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: payments-config\n  namespace: default\ndata:\n  DATABASE_HOST: db.payments.svc.cluster.local\n  LOG_LEVEL: info\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: payments\n  namespace: default\n  labels:\n    app: payments\nspec:\n  containers:\n  - name: payments\n    image: nginx:1.25\n    env:\n    - name: DB_HOST\n      valueFrom:\n        configMapKeyRef:\n          name: payments-config\n          key: DATABASE_HOST\n    - name: LOG_LEVEL\n      valueFrom:\n        configMapKeyRef:\n          name: payments-config\n          key: LOG_LEVEL\n"
+}

@@ -1,0 +1,48 @@
+---
+title: "Troubleshooting: CrashLoopBackOff from a liveness probe"
+phase: "T"
+lessonId: "t2"
+---
+
+## Two reasons a container restarts
+
+`CrashLoopBackOff` means the container keeps stopping and the kubelet is waiting between restarts (10 s, 20 s, 40 s, … up to 5 minutes). There are two very different reasons a container stops:
+
+| The process exits on its own | The kubelet kills it |
+|---|---|
+| Bad command, missing config, a crash at startup | A **liveness probe** keeps failing |
+| `kubectl logs --previous` shows an error | Logs look healthy right up to the restart |
+| Exit code is usually `1` or `127` | Events show `Unhealthy … Liveness probe failed` and the restart reason is a kill |
+
+When the logs look fine, suspect the probe before the app.
+
+## How liveness probes work
+
+```yaml
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 80
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  failureThreshold: 3
+```
+
+Every `periodSeconds`, the kubelet calls the endpoint. After `failureThreshold` failures in a row it kills the container, and `restartPolicy` starts a new one. If the probe can never succeed, the container never lives long enough to stay up.
+
+## Common causes
+
+| Cause | Fix |
+|---|---|
+| Wrong path or port (a 404 or connection refused) | Point the probe at the real health endpoint |
+| App starts slowly and gets killed while booting | Add a `startupProbe`, or raise `initialDelaySeconds` |
+| Health endpoint checks a dependency (database) | Liveness should check only the process; use **readiness** for dependencies |
+| Timeout too short under load | Raise `timeoutSeconds` |
+
+## Don't delete the probe
+
+Removing the probe makes the restarts stop, but now a deadlocked process is never restarted. Fix what the probe asks for.
+
+## Further reading
+
+- [Configure liveness, readiness and startup probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)

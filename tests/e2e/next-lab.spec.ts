@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { authSecret, signIn } from "./auth";
+import { ALL_LABS } from "../../lib/catalog";
 
 test.describe("Next lab and certification tags", () => {
   test.skip(!authSecret(), "needs AUTH_SECRET to mint a session");
@@ -35,7 +36,7 @@ test.describe("Next lab and certification tags", () => {
   test("curriculum filters labs by certification", async ({ page }) => {
     await page.goto("/curriculum");
     const rows = page.locator('a[href^="/lesson/"]');
-    await expect(rows).toHaveCount(41);
+    await expect(rows).toHaveCount(ALL_LABS.length);
 
     await page.getByRole("button", { name: /^CKS/ }).click();
     await expect(rows).toHaveCount(4);
@@ -43,6 +44,6 @@ test.describe("Next lab and certification tags", () => {
     await expect(page.getByRole("heading", { name: /Phase D/ })).toHaveCount(0);
 
     await page.getByRole("button", { name: "All labs" }).click();
-    await expect(rows).toHaveCount(41);
+    await expect(rows).toHaveCount(ALL_LABS.length);
   });
 });

@@ -1,0 +1,56 @@
+---
+title: "Troubleshooting: Pending from taints"
+phase: "T"
+lessonId: "t4"
+---
+
+## Taints repel, tolerations permit
+
+A **taint** on a node keeps pods away unless they explicitly **tolerate** it. Teams use taints to reserve nodes (GPUs, batch, a migration window) or to drain them.
+
+```
+kubectl describe node sim-node-1 | grep Taints
+Taints:  workload=batch:NoSchedule
+```
+
+| Effect | What happens to pods without a toleration |
+|---|---|
+| `NoSchedule` | New pods won't be placed; running pods stay |
+| `PreferNoSchedule` | The scheduler avoids the node if it can |
+| `NoExecute` | New pods won't be placed, and running pods are evicted |
+
+## Reading the scheduler
+
+```
+Warning  FailedScheduling  0/2 nodes are available: 2 node(s) had untolerated taint(s).
+```
+
+Every node was ruled out by a taint. Either the pod needs a toleration, or the taint is wrong. Find out which before you change anything: a taint is usually there on purpose.
+
+## Adding a toleration
+
+```yaml
+spec:
+  tolerations:
+  - key: workload
+    operator: Equal
+    value: batch
+    effect: NoSchedule
+  containers:
+  - name: report
+    ...
+```
+
+`operator: Exists` matches any value for the key. Leaving out `effect` matches every effect.
+
+## Toleration is not attraction
+
+A toleration only **allows** a pod onto a tainted node; it doesn't send it there. To pin a pod to specific nodes, combine the toleration with a `nodeSelector` or node affinity. That's the pattern for dedicated node pools.
+
+## Don't remove the taint
+
+`kubectl taint nodes sim-node-1 workload-` would get this one pod running, and let every other team's pods onto nodes that were reserved. Fix the pod that's supposed to be there.
+
+## Further reading
+
+- [Taints and tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)

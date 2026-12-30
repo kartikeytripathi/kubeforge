@@ -1,0 +1,53 @@
+---
+title: "Troubleshooting: a Service with no endpoints"
+phase: "T"
+lessonId: "t5"
+---
+
+## How a Service finds its pods
+
+A Service doesn't point at a Deployment. It has a **label selector**, and Kubernetes keeps a list of every Running, ready pod whose labels match it: the Service's **endpoints**. kube-proxy sends traffic only to those.
+
+```
+Service selector:  app=checkout
+Pod labels:        app=checkout, tier=backend   → matched
+```
+
+Every key in the selector has to match. Extra labels on the pod are fine.
+
+## The symptom
+
+The pods are healthy, but requests to the Service hang or are refused, and the pods' logs show nothing arriving. That pattern points at the Service, not the app.
+
+## The check that settles it
+
+```
+kubectl get endpoints checkout-svc
+NAME           ENDPOINTS   AGE
+checkout-svc   <none>      2m
+```
+
+`<none>` means no ready pod matches the selector. Compare the two sides:
+
+```
+kubectl describe svc checkout-svc     # Selector: app=checkout-api
+kubectl get pods --show-labels        # app=checkout,tier=backend
+```
+
+## Common causes
+
+| Cause | Where to look |
+|---|---|
+| Selector typo or a renamed label | `describe svc` vs `get pods --show-labels` |
+| Pods aren't ready (failing readiness probe) | `get pods` READY column: unready pods are left out |
+| Wrong namespace | A Service only selects pods in its own namespace |
+| Endpoints exist but `targetPort` is wrong | Traffic reaches the pod on a port nothing listens on: compare with `containerPort` |
+
+## Which side to change
+
+Change whichever side is wrong *by intent*. Here other things already select `app: checkout` (dashboards, network policies), so the Service is the one to fix.
+
+## Further reading
+
+- [Service](https://kubernetes.io/docs/concepts/services-networking/service/)
+- [Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/)

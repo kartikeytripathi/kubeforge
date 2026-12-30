@@ -557,7 +557,7 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
                 {[
                   { color: "bg-green-500",  label: "Running" },
                   { color: "bg-yellow-500", label: "Pending" },
-                  { color: "bg-red-500",    label: "CrashLoop" },
+                  { color: "bg-red-500",    label: "Failing" },
                 ].map(({ color, label }) => (
                   <span key={label} className="flex items-center gap-1 text-[10px] text-gray-500">
                     <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${color}`} />

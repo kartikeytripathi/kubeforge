@@ -1,4 +1,5 @@
 import type { ClusterSimulator } from "./simulator";
+import { brokenLivenessPath, podDisplayStatus } from "./simulator/utils";
 
 export interface KubectlResult {
   output: string;
@@ -14,15 +15,20 @@ function formatTable(headers: string[], rows: string[][]): string {
   return [header, ...lines].join("\n");
 }
 
+// Flags that never take a value, so the next word stays positional (`get pods --show-labels web`).
+const BOOLEAN_FLAGS = new Set(["show-labels", "all-namespaces", "A", "w", "watch"]);
+
 function parseFlags(args: string[]): { flags: Record<string, string | true>; positional: string[] } {
   const flags: Record<string, string | true> = {};
   const positional: string[] = [];
+  const takesValue = (k: string, i: number) => !BOOLEAN_FLAGS.has(k) && args[i + 1]?.startsWith("-") === false;
   for (let i = 0; i < args.length; i++) {
     if (args[i].startsWith("--")) {
       const [k, v] = args[i].slice(2).split("=");
-      flags[k] = v !== undefined ? v : args[i + 1]?.startsWith("-") === false ? (args[++i] ?? true) : true;
+      flags[k] = v !== undefined ? v : takesValue(k, i) ? (args[++i] ?? true) : true;
     } else if (args[i].startsWith("-") && args[i].length === 2) {
-      flags[args[i].slice(1)] = args[i + 1]?.startsWith("-") === false ? (args[++i] ?? true) : true;
+      const k = args[i].slice(1);
+      flags[k] = takesValue(k, i) ? (args[++i] ?? true) : true;
     } else {
       positional.push(args[i]);
     }
@@ -66,20 +72,24 @@ export function executeKubectl(sim: ClusterSimulator, input: string): KubectlRes
         const filtered = nameFilter ? pods.filter((p) => p.metadata.name === nameFilter) : pods;
         if (filtered.length === 0) return { output: `No resources found${allNs ? "" : ` in ${ns} namespace`}.` };
 
-        const headers = allNs
-          ? ["NAMESPACE", "NAME", "READY", "STATUS", "RESTARTS", "AGE"]
-          : ["NAME", "READY", "STATUS", "RESTARTS", "AGE"];
+        const showLabels = flags["show-labels"] === true;
+        const headers = [
+          ...(allNs ? ["NAMESPACE"] : []),
+          "NAME", "READY", "STATUS", "RESTARTS", "AGE",
+          ...(showLabels ? ["LABELS"] : []),
+        ];
 
         const rows = filtered.map((p) => {
           const ready = `${p.status.containerStatuses.filter((c) => c.ready).length}/${p.status.containerStatuses.length}`;
-          const status = p.status.containerStatuses.some((c) => c.state.reason === "CrashLoopBackOff")
-            ? "CrashLoopBackOff"
-            : p.status.phase;
+          const status = podDisplayStatus(p);
           const restarts = p.status.containerStatuses.reduce((s, c) => s + c.restartCount, 0).toString();
           const age = `${Math.max(0, Math.floor((Date.now() - p.metadata.creationTimestamp) / 1000))}s`;
-          return allNs
-            ? [p.metadata.namespace, p.metadata.name, ready, status, restarts, age]
-            : [p.metadata.name, ready, status, restarts, age];
+          const labels = Object.entries(p.metadata.labels).map(([k, v]) => `${k}=${v}`).join(",") || "<none>";
+          return [
+            ...(allNs ? [p.metadata.namespace] : []),
+            p.metadata.name, ready, status, restarts, age,
+            ...(showLabels ? [labels] : []),
+          ];
         });
         return { output: formatTable(headers, rows) };
       }
@@ -97,6 +107,27 @@ export function executeKubectl(sim: ClusterSimulator, input: string): KubectlRes
           return allNs
             ? [d.metadata.namespace, d.metadata.name, ready, d.status.updatedReplicas.toString(), d.status.availableReplicas.toString(), age]
             : [d.metadata.name, ready, d.status.updatedReplicas.toString(), d.status.availableReplicas.toString(), age];
+        });
+        return { output: formatTable(headers, rows) };
+      }
+
+      if (resource === "endpoints" || resource === "endpoint" || resource === "ep") {
+        const svcs = allNs ? sim.getServices() : sim.getServices(ns);
+        const filtered = nameFilter ? svcs.filter((s) => s.metadata.name === nameFilter) : svcs;
+        if (filtered.length === 0) {
+          return nameFilter
+            ? { output: `Error from server (NotFound): endpoints "${nameFilter}" not found`, error: true }
+            : { output: `No resources found${allNs ? "" : ` in ${ns} namespace`}.` };
+        }
+        const headers = allNs ? ["NAMESPACE", "NAME", "ENDPOINTS", "AGE"] : ["NAME", "ENDPOINTS", "AGE"];
+        const rows = filtered.map((s) => {
+          const port = s.spec.ports[0]?.targetPort ?? s.spec.ports[0]?.port;
+          const eps = sim
+            .getServiceEndpoints(s.metadata.name, s.metadata.namespace)
+            .map((p) => `${p.status.podIP ?? "?"}${port !== undefined ? `:${port}` : ""}`);
+          const shown = eps.length === 0 ? "<none>" : eps.slice(0, 3).join(",") + (eps.length > 3 ? ` + ${eps.length - 3} more...` : "");
+          const age = `${Math.floor((Date.now() - s.metadata.creationTimestamp) / 1000)}s`;
+          return allNs ? [s.metadata.namespace, s.metadata.name, shown, age] : [s.metadata.name, shown, age];
         });
         return { output: formatTable(headers, rows) };
       }
@@ -246,6 +277,7 @@ export function executeKubectl(sim: ClusterSimulator, input: string): KubectlRes
               `  ${c.name}:`,
               `    Image:    ${c.image}`,
               `    State:    ${cs?.state.type ?? "waiting"}${cs?.state.reason ? ` (${cs.state.reason})` : ""}`,
+              ...(cs?.state.message ? [`    Message:  ${cs.state.message}`] : []),
               `    Ready:    ${cs?.ready ? "True" : "False"}`,
               `    Restarts: ${cs?.restartCount ?? 0}`,
             ];
@@ -255,7 +287,7 @@ export function executeKubectl(sim: ClusterSimulator, input: string): KubectlRes
           ...sim.getEvents()
             .filter((e) => e.involvedObject.name === name && e.involvedObject.namespace === ns)
             .slice(0, 5)
-            .map((e) => `  ${e.type}  ${e.reason}  ${e.message}`),
+            .map((e) => `  ${e.type}  ${e.reason}  ${e.message}${(e.count ?? 1) > 1 ? ` (x${e.count})` : ""}`),
         ];
         return { output: lines.join("\n") };
       }
@@ -309,7 +341,28 @@ export function executeKubectl(sim: ClusterSimulator, input: string): KubectlRes
       const pod = sim.getPods({ namespace: ns }).find((p) => p.metadata.name === podName);
       if (!pod) return { output: `Error from server (NotFound): pods "${podName}" not found`, error: true };
       const cs = pod.status.containerStatuses[0];
+      if (cs?.state.reason === "ImagePullBackOff" || cs?.state.reason === "ErrImagePull") {
+        return { output: `Error from server (BadRequest): container "${cs.name}" in pod "${podName}" is waiting to start: trying and failing to pull image`, error: true };
+      }
+      if (cs?.state.reason === "CreateContainerConfigError") {
+        return { output: `Error from server (BadRequest): container "${cs.name}" in pod "${podName}" is waiting to start: CreateContainerConfigError`, error: true };
+      }
       if (cs?.state.reason === "CrashLoopBackOff") {
+        // A probe-killed container ran fine: its log shows a clean start and the probe's requests.
+        const spec = pod.spec.containers.find((c) => c.name === cs.name);
+        const probePath = spec ? brokenLivenessPath(spec) : undefined;
+        if (probePath) {
+          const probe = `10.244.0.1 - - "GET ${probePath} HTTP/1.1" 404 153 "-" "kube-probe/1.30"`;
+          return {
+            output: [
+              "/docker-entrypoint.sh: Configuration complete; ready for start up",
+              "[notice] 1#1: nginx/1.25.5",
+              "[notice] 1#1: start worker processes",
+              probe, probe, probe,
+              "[notice] 1#1: signal 15 (SIGTERM) received, exiting",
+            ].join("\n") + "\n",
+          };
+        }
         return { output: `Error: container "${cs.name}" is in CrashLoopBackOff state.\nback-off restarting failed container\n` };
       }
       return { output: `[simulated] Container ${cs?.name ?? "unknown"} is ${cs?.state.type ?? "waiting"}.\nNo real log output available in the simulator.\n` };

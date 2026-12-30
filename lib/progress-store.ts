@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { certReadiness } from "./catalog";
 
 export interface Attempt {
   labId: string;
@@ -98,15 +99,12 @@ export function getActivityDays(attempts: Attempt[]): string[] {
   return Array.from(days);
 }
 
-const PHASE_A_IDS = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"];
-
+/** Share of CKA-tagged labs completed. */
 export function getCkaReadiness(completions: Completion[]): number {
-  const done = new Set(completions.map((c) => c.labId));
-  const phaseADone = PHASE_A_IDS.filter((id) => done.has(id)).length;
-  // Phase A covers 25% of CKA readiness; B+C cover the remaining 75%
-  return Math.round((phaseADone / PHASE_A_IDS.length) * 25);
+  return certReadiness("CKA", completions.map((c) => c.labId));
 }
 
-export function getEksReadiness(_completions: Completion[]): number {
-  return 0; // Phase D not yet implemented
+/** Share of EKS-tagged labs completed. */
+export function getEksReadiness(completions: Completion[]): number {
+  return certReadiness("EKS", completions.map((c) => c.labId));
 }

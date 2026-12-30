@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { connectDB } from "@/lib/mongoose";
 import { LabAttempt } from "@/lib/models/LabAttempt";
 import { LabCompletion } from "@/lib/models/LabCompletion";
+import { certReadiness } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,6 @@ export async function GET() {
     ]);
 
     const completedIds = (completions as Array<{ labId: string }>).map((c) => c.labId);
-    const phaseADone = completedIds.filter((id) => id.startsWith("a")).length;
 
     const activityDays = [
       ...new Set(
@@ -61,8 +61,8 @@ export async function GET() {
     return NextResponse.json({
       completedLabs: completedIds,
       totalAttempts: attempts.length,
-      ckaReadiness: Math.round((phaseADone / 8) * 25),
-      eksReadiness: 0,
+      ckaReadiness: certReadiness("CKA", completedIds),
+      eksReadiness: certReadiness("EKS", completedIds),
       currentStreak: calcStreak(activityDays),
       activityDays,
     });
