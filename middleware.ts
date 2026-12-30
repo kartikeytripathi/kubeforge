@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { authConfig } from "./auth.config";
 import { CUDDLE_BUILDER_WEBP } from "./lib/mascot/cuddle";
+import { ROAM_CSS, roamHtml } from "./lib/mascot/roam";
 
 // ── Maintenance mode ────────────────────────────────────────────────────────
 // ON by default. To bring the site back, set MAINTENANCE_MODE=off in Vercel
@@ -30,31 +31,18 @@ const PAGE = `<!DOCTYPE html>
   h1{font-size:28px;line-height:1.3;margin-bottom:16px}
   p{color:#9ca3af;line-height:1.7;margin-bottom:12px}
   code{color:#2dd4bf}
-  .mascot{display:flex;align-items:flex-end;gap:14px;margin-bottom:28px}
-  .mascot img{flex:none;width:150px;height:auto;
-          animation:bob 3.2s ease-in-out infinite}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-  @media (prefers-reduced-motion:reduce){.mascot img{animation:none}}
-  .bubble{position:relative;background:#161b22;border:1px solid #2d333b;border-radius:14px;
-          padding:12px 14px;font-size:13px;line-height:1.55;color:#e8e8e8;margin-bottom:64px;max-width:260px}
-  .bubble:before{content:"";position:absolute;left:-7px;bottom:16px;width:12px;height:12px;
-          background:#161b22;border-left:1px solid #2d333b;border-bottom:1px solid #2d333b;transform:rotate(45deg)}
-  .bubble b{color:#2dd4bf}
-  @media (max-width:420px){.mascot img{width:112px}.bubble{font-size:12px;margin-bottom:48px}}
+  ${ROAM_CSS}
 </style>
 </head>
 <body>
 <main>
-  <div class="mascot">
-    <img src="${CUDDLE_BUILDER_WEBP}" width="150" height="219" alt="Cuddle, the KubeForge mascot: a brown tabby cat in a yellow hard hat, holding a wrench and waving">
-    <div class="bubble">Hi, I'm <b>Cuddle</b>! I'm rebuilding the labs right now. When KubeForge is back, I'll help you find your way around.</div>
-  </div>
   <span class="tag">Work in progress</span>
   <h1>KubeForge is being rebuilt.</h1>
   <p>The site is offline for now while the labs and the learning experience are reworked.</p>
   <p>If you signed up already, thank you. Your account and progress are saved and will be there when KubeForge comes back.</p>
   <p><code>$ kubectl rollout status deploy/kubeforge</code><br>Waiting for rollout to finish…</p>
 </main>
+${roamHtml(CUDDLE_BUILDER_WEBP, "Cuddle, the KubeForge mascot: a brown tabby cat in a yellow hard hat, holding a wrench")}
 </body>
 </html>`;
 
