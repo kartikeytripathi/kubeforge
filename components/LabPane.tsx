@@ -8,6 +8,8 @@ import { useSimulator } from "@/hooks/useSimulator";
 import { useProgressStore } from "@/lib/progress-store";
 import type { LabDefinition, ObjectiveResult, VerifierFn } from "@/lib/verifiers/types";
 import { LAB_MODULE_MAP, isModuleLive } from "@/lib/lab-module-map";
+import { getCatalogLab, getNextLab } from "@/lib/catalog";
+import { CertBadge } from "./CertBadge";
 
 // Monaco touches `window` at import time, so the editor must never load on the server.
 const YamlEditor = dynamic(
@@ -196,6 +198,8 @@ interface Props {
 
 export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenarioText }: Props) {
   const moduleLink = LAB_MODULE_MAP[lab.id] ?? null;
+  const certs      = getCatalogLab(lab.id)?.certs ?? [];
+  const nextLab    = getNextLab(lab.id);
   const [yaml, setYaml]             = useState(lab.starterYaml);
   const [results, setResults]       = useState<ObjectiveResult[] | null>(null);
   const [failCount, setFailCount]   = useState(0);
@@ -346,6 +350,11 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
             {lab.difficulty}
           </span>
           <span className="shrink-0 text-xs text-gray-600">~{lab.estimatedMinutes} min</span>
+          {certs.length > 0 && (
+            <span className="hidden sm:flex items-center gap-1">
+              {certs.map((c) => <CertBadge key={c} cert={c} />)}
+            </span>
+          )}
         </div>
         <button
           onClick={handleReset}
@@ -539,6 +548,7 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
           failCount={failCount}
           hints={lab.hints}
           elapsedMs={elapsed}
+          nextLab={nextLab}
         />
       </div>
 
