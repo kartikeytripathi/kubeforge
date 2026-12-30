@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: "npm" # also covers pnpm-lock.yaml
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "Asia/Kolkata"
+    open-pull-requests-limit: 5
+    groups:
+      # One PR a week for routine minor/patch bumps.
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      # Majors are deliberate migrations (Next 16, TS 6 — see DECISIONS.md D-09).
+      - dependency-name: "next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
