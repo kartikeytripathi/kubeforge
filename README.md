@@ -22,6 +22,7 @@ A webapp for learning Kubernetes and Amazon EKS through hands-on labs. Every con
 - **Certification tags** — every lab is tagged CKA / CKAD / CKS / EKS; filter the curriculum by exam and see progress per certification
 - **Next Lab button** — once every objective passes, jump straight to the next lab
 - **kubectl drills** — 48 one-command tasks (inspect, create, modify, debug, cluster & access) answered by typing; graded by meaning (short/long flags, flag order, resource aliases, `type/name`), with feedback on what's off and Leitner spaced repetition
+- **Daily challenge** — one lab a day (UTC), the same for everyone, drawn from every non-boss lab without repeats until all have run; a browser-kept streak counts days solved without revealing the solution
 - **Exam mode** — timed CKA / CKAD / CKS exams drawn at random from the tagged labs: no hints or feedback while running, graded per objective against the real pass mark, solutions afterwards, best score per exam
 - **Playground** — free-play sandbox: a running Deployment + Service to edit, break and inspect with kubectl; no objectives, nothing tracked
 - **Automated lab verification** — pass/fail in milliseconds, not multiple choice

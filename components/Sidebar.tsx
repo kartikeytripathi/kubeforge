@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-type NavItem = { href: string; label: string; short?: string; icon: React.ReactNode };
+// desktopOnly keeps the mobile bar at seven tabs; on mobile the dashboard links to it.
+type NavItem = { href: string; label: string; short?: string; desktopOnly?: boolean; icon: React.ReactNode };
 
 const NAV_ITEMS: NavItem[] = [
   {
@@ -23,6 +24,16 @@ const NAV_ITEMS: NavItem[] = [
     icon: (
       <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+    ),
+  },
+  {
+    href: "/daily",
+    label: "Daily",
+    desktopOnly: true,
+    icon: (
+      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
       </svg>
     ),
   },
@@ -131,7 +142,7 @@ export function Sidebar() {
 
       {/* Mobile bottom tab bar */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 flex border-t border-surface-600 bg-surface-900/95 backdrop-blur">
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.filter((item) => !item.desktopOnly).map((item) => {
           const active = pathname.startsWith(item.href);
           return (
             <Link

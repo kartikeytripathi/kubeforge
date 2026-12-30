@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ALL_LAB_IDS } from "@/lib/catalog";
+import { ALL_LAB_IDS, getCatalogLab } from "@/lib/catalog";
+import { currentStreak, dailyLabId, dayKey, loadDaily } from "@/lib/daily";
 import { useEffect, useState } from "react";
 import {
   useProgressStore,
@@ -26,6 +27,20 @@ export function Dashboard() {
   // Seed from local store while the API call is in-flight
   const localCompletedIds = getCompletedLabIds(completions);
   const [remote, setRemote] = useState<ProgressData | null>(null);
+  // Read after mount: the day and the browser-kept streak differ between server and client.
+  const [daily, setDaily] = useState<{ id: string; title: string; solved: boolean; streak: number } | null>(null);
+
+  useEffect(() => {
+    const day = dayKey(Date.now());
+    const id = dailyLabId(day);
+    const record = loadDaily();
+    setDaily({
+      id,
+      title: getCatalogLab(id)?.title ?? id.toUpperCase(),
+      solved: record.solved[day] !== undefined,
+      streak: currentStreak(record, day),
+    });
+  }, []);
 
   useEffect(() => {
     fetch("/api/progress")
@@ -78,6 +93,26 @@ export function Dashboard() {
           </div>
         ))}
       </section>
+
+      <Link
+        href="/daily"
+        className="flex items-center gap-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-5 transition-colors hover:bg-amber-500/15"
+      >
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">Daily challenge</p>
+          <p className="mt-1 truncate text-white">
+            {daily ? `${daily.id.toUpperCase()} · ${daily.title}` : "Today's lab"}
+          </p>
+          <p className="mt-0.5 text-sm text-gray-400">
+            {daily?.solved
+              ? `Solved today · ${daily.streak}-day daily streak`
+              : daily && daily.streak > 0
+                ? `Solve it to make your daily streak ${daily.streak + 1} days`
+                : "A new lab every day, the same for everyone"}
+          </p>
+        </div>
+        <span className="shrink-0 text-sm font-semibold text-amber-400">{daily?.solved ? "Replay →" : "Start →"}</span>
+      </Link>
 
       {completedLabIds.length > 0 && (
         <section className="rounded-xl border border-surface-600 bg-surface-800 p-5">

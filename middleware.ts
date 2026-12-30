@@ -74,7 +74,7 @@ function maintenance(req: NextRequest) {
   return res;
 }
 
-const PROTECTED = /^\/(lesson(\/.*)?|exam(\/.*)?|drills|curriculum|playground|progress|settings)$/;
+const PROTECTED = /^\/(lesson(\/.*)?|exam(\/.*)?|drills|daily|curriculum|playground|progress|settings)$/;
 
 // When maintenance is off, behave exactly like the old middleware: run Auth.js
 // only on the routes the old matcher covered, pass everything else through.

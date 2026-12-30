@@ -201,9 +201,14 @@ interface Props {
   mode?: "lab" | "sandbox" | "exam";
   /** Exam mode: set to a function that runs this task's verifier on its current cluster. */
   gradeRef?: MutableRefObject<(() => ObjectiveResult[]) | null>;
+  /**
+   * Lab mode: called once per attempt when every objective passes. revealed is true if
+   * the solution was shown first. When set, the "Next lab" button is not offered.
+   */
+  onPass?: (durationMs: number, revealed: boolean) => void;
 }
 
-export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenarioText, mode = "lab", gradeRef }: Props) {
+export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenarioText, mode = "lab", gradeRef, onPass }: Props) {
   const sandbox = mode === "sandbox";
   const exam    = mode === "exam";
   const moduleLink = LAB_MODULE_MAP[lab.id] ?? null;
@@ -226,6 +231,7 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
 
   const startTimeRef   = useRef(Date.now());
   const completedRef   = useRef(false);
+  const revealedRef    = useRef(false);
   const dragStateRef   = useRef<{ type: "left" | "right"; startX: number; startWidth: number } | null>(null);
 
   const { state, applyYaml, reset, simulator } = useSimulator(hiddenSetupYaml);
@@ -308,6 +314,7 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
         completedRef.current = true;
         const durationMs = Date.now() - startTimeRef.current;
         recordCompletion(lab.id, durationMs);
+        onPass?.(durationMs, revealedRef.current);
         fetch("/api/complete", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -316,7 +323,7 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
       }
       setIsVerifying(false);
     }, 50);
-  }, [mode, simulator, verifier, yaml, lab.id, recordAttempt, recordCompletion]);
+  }, [mode, simulator, verifier, yaml, lab.id, recordAttempt, recordCompletion, onPass]);
 
   // Exam grading hook. Like handleVerify it applies the manifest and lets the cluster settle,
   // but only an edited manifest counts as an answer: applying the untouched starter would
@@ -348,6 +355,7 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
   }, [handleVerify]);
 
   const handleRevealSolution = useCallback(() => {
+    revealedRef.current = true;
     setYaml(lab.solution);
     const { error } = applyYaml(lab.solution);
     if (error) setApplyError(error);
@@ -360,6 +368,7 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
     setFailCount(0);
     setApplyError(null);
     completedRef.current = false;
+    // revealedRef stays set: a reset doesn't unsee the solution.
     startTimeRef.current = Date.now();
   }, [reset, lab.starterYaml]);
 
@@ -589,7 +598,7 @@ export function LabPane({ lab, verifier, hiddenSetupYaml, scenarioHtml, scenario
           failCount={failCount}
           hints={lab.hints}
           elapsedMs={elapsed}
-          nextLab={nextLab}
+          nextLab={onPass ? undefined : nextLab}
         />
       </div>
       )}
