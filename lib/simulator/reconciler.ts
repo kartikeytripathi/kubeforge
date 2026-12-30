@@ -10,13 +10,8 @@ import type {
   Toleration,
   SimPersistentVolume,
 } from "./types";
-import { generateUid, labelsMatch, templateHash, willCrash } from "./utils";
+import { generateUid, labelsMatch, templateHash, willCrash, willFailPull, brokenLivenessPath, parseCpuMillis } from "./utils";
 
-function parseCpuMillis(cpu: string | undefined): number {
-  if (!cpu) return 0;
-  if (cpu.endsWith("m")) return parseInt(cpu, 10);
-  return Math.round(parseFloat(cpu) * 1000);
-}
 
 function cpuRequestedOnNode(state: ClusterState, nodeName: string): number {
   return state.pods
@@ -50,6 +45,21 @@ function emitEvent(
   message: string,
   involved: { kind: string; name: string; namespace?: string }
 ) {
+  // Repeats of the same event for the same object collapse into one with a count, as in kubectl.
+  const same = state.events.findIndex(
+    (e) =>
+      e.type === type &&
+      e.reason === reason &&
+      e.message === message &&
+      e.involvedObject.kind === involved.kind &&
+      e.involvedObject.name === involved.name &&
+      e.involvedObject.namespace === involved.namespace
+  );
+  if (same >= 0) {
+    const [prev] = state.events.splice(same, 1);
+    state.events.unshift({ ...prev, count: (prev.count ?? 1) + 1, timestamp: Date.now() });
+    return;
+  }
   state.events.unshift({
     uid: generateUid(),
     type,
@@ -399,14 +409,14 @@ export function reconcileDeployments(state: ClusterState): void {
 
     if (!activeRS) {
       // Create a new RS for the new template
-      const rsName = `${deploy.metadata.name}-${hash.slice(0, 5)}`;
+      const rsName = `${deploy.metadata.name}-${hash.slice(0, 9)}`;
       activeRS = {
         kind: "ReplicaSet",
         apiVersion: "apps/v1",
         metadata: {
           name: rsName,
           namespace: deploy.metadata.namespace,
-          labels: { ...deploy.spec.template.metadata.labels, "pod-template-hash": hash.slice(0, 5) },
+          labels: { ...deploy.spec.template.metadata.labels, "pod-template-hash": hash.slice(0, 9) },
           uid: generateUid(),
           creationTimestamp: Date.now(),
           ownerReference: { kind: "Deployment", name: deploy.metadata.name, uid: deploy.metadata.uid },
@@ -455,10 +465,13 @@ export function reconcileDeployments(state: ClusterState): void {
         (p) => p.metadata.ownerReference?.uid === activeRS!.metadata.uid && p.status.phase === "Running"
       ).length;
 
-      // Scale up new RS gradually
-      const maxTotal = desired + maxSurge;
-      const newTarget = Math.min(maxTotal, desired + Math.max(0, desired - currentReady));
-      activeRS.spec.replicas = newTarget;
+      // Scale up the new RS within the surge budget: old + new pods together stay at or
+      // below desired + maxSurge, and the new RS alone never exceeds desired. (Surge is room
+      // to replace old pods; with nothing to replace, a Deployment has exactly `replicas` pods.)
+      const oldPods = state.pods.filter((p) =>
+        oldRSes.some((rs) => p.metadata.ownerReference?.uid === rs.metadata.uid)
+      ).length;
+      activeRS.spec.replicas = Math.min(desired, Math.max(0, desired + maxSurge - oldPods));
 
       // Scale down old RSes
       for (const rs of oldRSes) {
@@ -499,7 +512,7 @@ export function reconcileReplicaSets(state: ClusterState): void {
         const pod = makePod(
           rs.metadata.namespace,
           rs.metadata.name,
-          { ...rs.spec.template.metadata.labels, "pod-template-hash": rs.metadata.templateHash.slice(0, 5) },
+          { ...rs.spec.template.metadata.labels, "pod-template-hash": rs.metadata.templateHash.slice(0, 9) },
           rs.spec.template.spec.containers,
           rs.spec.template.spec.nodeSelector,
           { kind: "ReplicaSet", name: rs.metadata.name, uid: rs.metadata.uid },
@@ -555,7 +568,7 @@ export function schedulePods(state: ClusterState): void {
       : readyNodes;
 
     if (selectorCandidates.length === 0) {
-      emitEvent(state, "Warning", "FailedScheduling", "No nodes match nodeSelector", {
+      emitEvent(state, "Warning", "FailedScheduling", `0/${readyNodes.length} nodes are available: ${readyNodes.length} node(s) didn't match Pod's node affinity/selector.`, {
         kind: "Pod",
         name: pod.metadata.name,
         namespace: pod.metadata.namespace,
@@ -570,7 +583,7 @@ export function schedulePods(state: ClusterState): void {
     );
 
     if (tolerableCandidates.length === 0) {
-      emitEvent(state, "Warning", "FailedScheduling", "0/2 nodes are available: node(s) had taint(s) that the pod didn't tolerate", {
+      emitEvent(state, "Warning", "FailedScheduling", `0/${readyNodes.length} nodes are available: ${selectorCandidates.length} node(s) had untolerated taint(s).`, {
         kind: "Pod",
         name: pod.metadata.name,
         namespace: pod.metadata.namespace,
@@ -604,7 +617,7 @@ export function schedulePods(state: ClusterState): void {
       : tolerableCandidates;
 
     if (feasibleCandidates.length === 0) {
-      emitEvent(state, "Warning", "FailedScheduling", `Insufficient CPU: pod requests ${podCpuReq}m`, {
+      emitEvent(state, "Warning", "FailedScheduling", `0/${readyNodes.length} nodes are available: ${tolerableCandidates.length} Insufficient cpu (pod requests ${podCpuReq}m).`, {
         kind: "Pod",
         name: pod.metadata.name,
         namespace: pod.metadata.namespace,
@@ -624,38 +637,64 @@ export function schedulePods(state: ClusterState): void {
 }
 
 /**
- * Returns true if the pod references a ConfigMap or Secret that does not yet
- * exist in the cluster — exactly the condition that causes ContainerCreating
- * to block indefinitely in real Kubernetes.
+ * A ConfigMap or Secret the pod needs but the cluster doesn't have.
+ * env references fail container creation (CreateContainerConfigError);
+ * volume references block the mount (the pod stays in ContainerCreating).
  */
-function hasMissingRefs(state: ClusterState, pod: typeof state.pods[number]): boolean {
+function missingRef(
+  state: ClusterState,
+  pod: typeof state.pods[number]
+): { kind: "env" | "volume"; message: string } | null {
   const ns = pod.metadata.namespace;
   for (const container of pod.spec.containers) {
     for (const env of container.env ?? []) {
       if (env.valueFrom?.configMapKeyRef) {
         const { name, key } = env.valueFrom.configMapKeyRef;
         const cm = state.configMaps.find((c) => c.metadata.name === name && c.metadata.namespace === ns);
-        // Missing resource OR key not present in data → ContainerCreating
-        if (!cm || !cm.data?.[key]) return true;
+        if (!cm) return { kind: "env", message: `configmap "${name}" not found` };
+        if (!cm.data?.[key]) return { kind: "env", message: `couldn't find key ${key} in ConfigMap ${ns}/${name}` };
       }
       if (env.valueFrom?.secretKeyRef) {
         const { name, key } = env.valueFrom.secretKeyRef;
         const secret = state.secrets.find((s) => s.metadata.name === name && s.metadata.namespace === ns);
-        if (!secret || !secret.data?.[key]) return true;
+        if (!secret) return { kind: "env", message: `secret "${name}" not found` };
+        if (!secret.data?.[key]) return { kind: "env", message: `couldn't find key ${key} in Secret ${ns}/${name}` };
       }
     }
   }
   for (const vol of pod.spec.volumes ?? []) {
-    if (vol.configMap) {
-      if (!state.configMaps.some((cm) => cm.metadata.name === vol.configMap!.name && cm.metadata.namespace === ns))
-        return true;
+    if (vol.configMap && !state.configMaps.some((cm) => cm.metadata.name === vol.configMap!.name && cm.metadata.namespace === ns)) {
+      return { kind: "volume", message: `configmap "${vol.configMap.name}" not found` };
     }
-    if (vol.secret) {
-      if (!state.secrets.some((s) => s.metadata.name === vol.secret!.secretName && s.metadata.namespace === ns))
-        return true;
+    if (vol.secret && !state.secrets.some((s) => s.metadata.name === vol.secret!.secretName && s.metadata.namespace === ns)) {
+      return { kind: "volume", message: `secret "${vol.secret.secretName}" not found` };
     }
   }
-  return false;
+  return null;
+}
+
+/** Set every container to waiting, emitting a Warning only when the reason first appears. */
+function setWaiting(
+  state: ClusterState,
+  pod: typeof state.pods[number],
+  reasonFor: (c: ContainerSpec) => { reason: string; message?: string },
+  event: { reason: string; message: string }
+) {
+  const before = pod.status.containerStatuses.map((cs) => cs.state.reason).join();
+  pod.status.containerStatuses = pod.spec.containers.map((c) => ({
+    name: c.name,
+    image: c.image,
+    ready: false,
+    restartCount: 0,
+    state: { type: "waiting" as const, ...reasonFor(c) },
+  }));
+  if (pod.status.containerStatuses.map((cs) => cs.state.reason).join() !== before) {
+    emitEvent(state, "Warning", event.reason, event.message, {
+      kind: "Pod",
+      name: pod.metadata.name,
+      namespace: pod.metadata.namespace,
+    });
+  }
 }
 
 /** Advance pod state machine: Pending → Running | CrashLoopBackOff */
@@ -664,8 +703,9 @@ export function updatePodStatus(state: ClusterState): void {
     if (pod.status.phase === "Running" || pod.status.phase === "Succeeded" || pod.status.phase === "Failed") {
       // Check for CrashLoopBackOff — re-evaluate if spec changed
       const crashing = pod.spec.containers.some((c) => willCrash(c));
-      if (!crashing && pod.status.containerStatuses.some((cs) => cs.state.reason === "CrashLoopBackOff")) {
-        // Command was fixed — restart the pod fresh
+      const badImage = pod.spec.containers.some((c) => willFailPull(c.image));
+      if (badImage || (!crashing && pod.status.containerStatuses.some((cs) => cs.state.reason === "CrashLoopBackOff"))) {
+        // Command was fixed (or the image changed to one that can't be pulled): restart fresh
         pod.status.phase = "Pending";
         pod.status._tick = state.tick;
         pod.status._scheduledTick = undefined;
@@ -685,10 +725,22 @@ export function updatePodStatus(state: ClusterState): void {
     // Pod must be scheduled before containers start
     if (!pod.spec.nodeName) continue;
 
-    // Block on missing ConfigMap/Secret refs — mirrors real K8s ContainerCreating behaviour.
+    // Block on missing ConfigMap/Secret refs, as real Kubernetes does.
     // Reset _scheduledTick so the countdown restarts once the refs appear.
-    if (hasMissingRefs(state, pod)) {
+    const missing = missingRef(state, pod);
+    if (missing) {
       pod.status._scheduledTick = state.tick;
+      if (missing.kind === "env") {
+        setWaiting(state, pod, () => ({ reason: "CreateContainerConfigError", message: missing.message }), {
+          reason: "Failed",
+          message: `Error: ${missing.message}`,
+        });
+      } else {
+        setWaiting(state, pod, () => ({ reason: "ContainerCreating" }), {
+          reason: "FailedMount",
+          message: `MountVolume.SetUp failed: ${missing.message}`,
+        });
+      }
       continue;
     }
 
@@ -696,6 +748,24 @@ export function updatePodStatus(state: ClusterState): void {
     const ticksSinceScheduled = state.tick - scheduledTick;
 
     if (ticksSinceScheduled < START_TICKS) continue;
+
+    // Image pull fails before anything can run: the pod stays Pending.
+    const unpullable = pod.spec.containers.filter((c) => willFailPull(c.image));
+    if (unpullable.length > 0) {
+      setWaiting(
+        state,
+        pod,
+        (c) =>
+          willFailPull(c.image)
+            ? { reason: "ImagePullBackOff", message: `Back-off pulling image "${c.image}"` }
+            : { reason: "ContainerCreating" },
+        {
+          reason: "Failed",
+          message: `Failed to pull image "${unpullable[0].image}": manifest unknown or repository does not exist`,
+        }
+      );
+      continue;
+    }
 
     const crashing = pod.spec.containers.some((c) => willCrash(c));
 
@@ -713,6 +783,14 @@ export function updatePodStatus(state: ClusterState): void {
           restartCount: Math.floor(ticksSinceStart / CRASH_BACKOFF_TICKS),
           state: { type: "waiting", reason: "CrashLoopBackOff", message: "Back-off restarting failed container" },
         }));
+        const probePath = pod.spec.containers.map((c) => brokenLivenessPath(c)).find(Boolean);
+        if (probePath) {
+          emitEvent(state, "Warning", "Unhealthy", `Liveness probe failed: HTTP probe failed with statuscode: 404 (GET ${probePath})`, {
+            kind: "Pod",
+            name: pod.metadata.name,
+            namespace: pod.metadata.namespace,
+          });
+        }
         emitEvent(state, "Warning", "BackOff", `Back-off restarting failed container in pod ${pod.metadata.name}`, {
           kind: "Pod",
           name: pod.metadata.name,

@@ -1,0 +1,104 @@
+{
+  "id": "t5",
+  "title": "Service with no endpoints",
+  "difficulty": "beginner",
+  "estimatedMinutes": 15,
+  "realWorldIncident": true,
+  "scenario": "The `checkout` pods are Running and healthy, but every request to the `checkout-svc` Service times out. Nothing in the pods' logs shows a request arriving. Find out why the Service isn't sending traffic to the pods and fix the Service. Leave the pod labels alone: dashboards and network policies select on `app: checkout`.",
+  "hiddenSetup": [
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "checkout",
+        "namespace": "default",
+        "labels": {
+          "app": "checkout"
+        }
+      },
+      "spec": {
+        "replicas": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "checkout"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "checkout",
+              "tier": "backend"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "checkout",
+                "image": "nginx:1.25",
+                "ports": [
+                  {
+                    "containerPort": 8080
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "checkout-svc",
+        "namespace": "default"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "checkout-api"
+        },
+        "ports": [
+          {
+            "port": 80,
+            "targetPort": 8080
+          }
+        ]
+      }
+    }
+  ],
+  "starterYaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: checkout\n  namespace: default\n  labels:\n    app: checkout\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: checkout\n  template:\n    metadata:\n      labels:\n        app: checkout\n        tier: backend\n    spec:\n      containers:\n      - name: checkout\n        image: nginx:1.25\n        ports:\n        - containerPort: 8080\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: checkout-svc\n  namespace: default\nspec:\n  type: ClusterIP\n  selector:\n    app: checkout-api\n  ports:\n  - port: 80\n    targetPort: 8080\n",
+  "objectives": [
+    {
+      "id": "svc-exists",
+      "description": "Service `checkout-svc` exists in the `default` namespace"
+    },
+    {
+      "id": "replicas-ready",
+      "description": "Deployment `checkout` has 2 ready replicas"
+    },
+    {
+      "id": "endpoints",
+      "description": "Service `checkout-svc` routes to both `checkout` pods"
+    },
+    {
+      "id": "labels-kept",
+      "description": "The `checkout` pods keep the label `app: checkout`"
+    }
+  ],
+  "hints": [
+    {
+      "revealAfterMs": 60000,
+      "text": "Run `kubectl get endpoints checkout-svc`. `<none>` means the Service's selector matches no Running pod."
+    },
+    {
+      "revealAfterMs": 120000,
+      "text": "Compare `kubectl describe svc checkout-svc` (look at `Selector`) with `kubectl get pods --show-labels`."
+    },
+    {
+      "revealAfterMs": 180000,
+      "text": "The Service selects `app: checkout-api`, but the pods are labelled `app: checkout`. Change the Service's selector to `app: checkout`."
+    }
+  ],
+  "solution": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: checkout\n  namespace: default\n  labels:\n    app: checkout\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: checkout\n  template:\n    metadata:\n      labels:\n        app: checkout\n        tier: backend\n    spec:\n      containers:\n      - name: checkout\n        image: nginx:1.25\n        ports:\n        - containerPort: 8080\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: checkout-svc\n  namespace: default\nspec:\n  type: ClusterIP\n  selector:\n    app: checkout\n  ports:\n  - port: 80\n    targetPort: 8080\n"
+}

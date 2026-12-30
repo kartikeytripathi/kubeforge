@@ -4,6 +4,7 @@ import { signIn } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 import { KubeForgeIcon } from "./KubeForgeIcon";
 import { useInView } from "@/hooks/useInView";
+import { ALL_LABS, PHASES as CATALOG_PHASES } from "@/lib/catalog";
 
 // ── Terminal animation ────────────────────────────────────────────────────────
 
@@ -149,7 +150,7 @@ const FEATURES = [
       </svg>
     ),
     title: "CKA → EKS Curriculum",
-    desc: "39 labs across 4 phases. Start with vanilla Kubernetes, advance through production patterns, finish with AWS EKS.",
+    desc: `${ALL_LABS.length} labs across ${CATALOG_PHASES.length} phases. Start with vanilla Kubernetes, advance through production patterns and troubleshooting, finish with AWS EKS.`,
   },
   {
     icon: (

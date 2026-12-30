@@ -1,0 +1,83 @@
+{
+  "id": "t1",
+  "title": "ImagePullBackOff: the tag that never shipped",
+  "difficulty": "beginner",
+  "estimatedMinutes": 15,
+  "realWorldIncident": true,
+  "scenario": "A release pipeline bumped the `web` Deployment to `nginx:1.27.99`, and all three pods stopped coming up. The previous release ran `nginx:1.25` without trouble. Use `kubectl` to find out why the pods never start, then fix the manifest so all three replicas run again.",
+  "hiddenSetup": [
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "web",
+        "namespace": "default",
+        "labels": {
+          "app": "web"
+        }
+      },
+      "spec": {
+        "replicas": 3,
+        "selector": {
+          "matchLabels": {
+            "app": "web"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "web"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "nginx",
+                "image": "nginx:1.27.99",
+                "ports": [
+                  {
+                    "containerPort": 80
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "starterYaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\n  namespace: default\n  labels:\n    app: web\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.27.99\n        ports:\n        - containerPort: 80\n",
+  "objectives": [
+    {
+      "id": "deploy-exists",
+      "description": "Deployment `web` exists in the `default` namespace"
+    },
+    {
+      "id": "no-pull-errors",
+      "description": "No `web` pod is stuck in `ImagePullBackOff`"
+    },
+    {
+      "id": "replicas-ready",
+      "description": "Deployment `web` has 3 ready replicas"
+    },
+    {
+      "id": "image-nginx",
+      "description": "The container still runs an `nginx` image"
+    }
+  ],
+  "hints": [
+    {
+      "revealAfterMs": 60000,
+      "text": "Run `kubectl get pods`. The STATUS column says `ImagePullBackOff`: the node cannot download the image."
+    },
+    {
+      "revealAfterMs": 120000,
+      "text": "Run `kubectl describe pod <one of the web pods>`. The events say `Failed to pull image \"nginx:1.27.99\"`: that tag was never published."
+    },
+    {
+      "revealAfterMs": 180000,
+      "text": "Change the image back to the last known good tag: `image: nginx:1.25`."
+    }
+  ],
+  "solution": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\n  namespace: default\n  labels:\n    app: web\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.25\n        ports:\n        - containerPort: 80\n"
+}

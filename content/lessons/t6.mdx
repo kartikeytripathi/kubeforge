@@ -1,0 +1,57 @@
+---
+title: "Troubleshooting: CreateContainerConfigError"
+phase: "T"
+lessonId: "t6"
+---
+
+## Failing before the container exists
+
+`CreateContainerConfigError` means the kubelet couldn't assemble the container's configuration, so it never created the container. There's nothing to restart and nothing to log: `kubectl logs` returns an error, and the RESTARTS column stays at 0.
+
+The most common cause is a reference to a ConfigMap or Secret, or a key inside one, that doesn't exist.
+
+## Reading the error
+
+```
+kubectl describe pod payments
+...
+    State:    waiting (CreateContainerConfigError)
+    Message:  couldn't find key DB_HOST in ConfigMap default/payments-config
+```
+
+The message names the object and the key. Then look at what's actually there:
+
+```
+kubectl describe configmap payments-config
+```
+
+## How env references work
+
+```yaml
+env:
+- name: DB_HOST                 # variable name inside the container
+  valueFrom:
+    configMapKeyRef:
+      name: payments-config     # the ConfigMap
+      key: DATABASE_HOST        # the key in its data
+```
+
+The variable name and the key are independent, so renaming a key in the ConfigMap silently breaks every pod that still asks for the old one, the next time it starts.
+
+## Related errors
+
+| Status | Cause |
+|---|---|
+| `CreateContainerConfigError` | Missing ConfigMap / Secret, or missing key, in `env` |
+| `ContainerCreating` (stuck), event `FailedMount` | Missing ConfigMap / Secret mounted as a **volume** |
+| `CrashLoopBackOff` | The config exists, but the app rejects its value |
+
+## Fixing it
+
+Either point the reference at the key that exists, or add the key back to the ConfigMap. If a key is genuinely optional, mark the reference `optional: true` so a missing key doesn't block the pod.
+
+Keep configuration in the ConfigMap rather than hard-coding the value in the pod spec: that's what lets one image run in every environment.
+
+## Further reading
+
+- [Configure a pod to use a ConfigMap](https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/)

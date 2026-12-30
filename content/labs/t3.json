@@ -1,0 +1,78 @@
+{
+  "id": "t3",
+  "title": "Pending: a CPU request no node can fit",
+  "difficulty": "beginner",
+  "estimatedMinutes": 15,
+  "realWorldIncident": true,
+  "scenario": "The `analytics-worker` pod has been Pending since it was created. Each node in this cluster has 2 CPUs, and monitoring shows the worker never uses more than about 300m of CPU. Find out why it won't schedule and right-size the pod so it runs, keeping a CPU request of at most 1 CPU.",
+  "hiddenSetup": [
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "name": "analytics-worker",
+        "namespace": "default",
+        "labels": {
+          "app": "analytics-worker"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "worker",
+            "image": "python:3.12-slim",
+            "command": [
+              "sh",
+              "-c",
+              "sleep 3600"
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "4",
+                "memory": "512Mi"
+              },
+              "limits": {
+                "cpu": "4",
+                "memory": "512Mi"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "starterYaml": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: analytics-worker\n  namespace: default\n  labels:\n    app: analytics-worker\nspec:\n  containers:\n  - name: worker\n    image: python:3.12-slim\n    command: [\"sh\", \"-c\", \"sleep 3600\"]\n    resources:\n      requests:\n        cpu: \"4\"\n        memory: 512Mi\n      limits:\n        cpu: \"4\"\n        memory: 512Mi\n",
+  "objectives": [
+    {
+      "id": "pod-exists",
+      "description": "Pod `analytics-worker` exists in the `default` namespace"
+    },
+    {
+      "id": "scheduled",
+      "description": "The pod is scheduled to a node"
+    },
+    {
+      "id": "pod-running",
+      "description": "Pod phase is `Running`"
+    },
+    {
+      "id": "request-sized",
+      "description": "The pod still requests CPU, at most 1 CPU (`1000m`)"
+    }
+  ],
+  "hints": [
+    {
+      "revealAfterMs": 60000,
+      "text": "Run `kubectl describe pod analytics-worker` and read the events at the bottom."
+    },
+    {
+      "revealAfterMs": 120000,
+      "text": "The event says `Insufficient cpu`: the pod requests 4 CPUs, but no node has more than 2. A request is what the scheduler reserves, whether or not the app uses it."
+    },
+    {
+      "revealAfterMs": 180000,
+      "text": "Set `requests.cpu: 500m` and `limits.cpu: \"1\"`. That leaves headroom above the ~300m the worker uses."
+    }
+  ],
+  "solution": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: analytics-worker\n  namespace: default\n  labels:\n    app: analytics-worker\nspec:\n  containers:\n  - name: worker\n    image: python:3.12-slim\n    command: [\"sh\", \"-c\", \"sleep 3600\"]\n    resources:\n      requests:\n        cpu: 500m\n        memory: 512Mi\n      limits:\n        cpu: \"1\"\n        memory: 512Mi\n"
+}

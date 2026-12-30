@@ -10,26 +10,28 @@ import ReactFlow, {
 } from "reactflow";
 import "reactflow/dist/style.css";
 import type { ClusterState, SimPod } from "@/lib/simulator/types";
+import { podDisplayStatus } from "@/lib/simulator/utils";
 
 // ─── Status colours ────────────────────────────────────────────────────────────
 
 function podColor(pod: SimPod): string {
-  const crashing = pod.status.containerStatuses.some(
-    (cs) => cs.state.reason === "CrashLoopBackOff"
-  );
-  if (crashing) return "#ef4444";       // red-500
+  if (podDisplayStatus(pod) !== pod.status.phase) return "#ef4444"; // a container can't start: red-500
   if (pod.status.phase === "Running") return "#22c55e";   // green-500
   if (pod.status.phase === "Pending") return "#eab308";   // yellow-500
   if (pod.status.phase === "Failed") return "#ef4444";
   return "#6b7280"; // gray
 }
 
+const SHORT_STATUS: Record<string, string> = {
+  CrashLoopBackOff: "CrashLoop",
+  ImagePullBackOff: "ImagePull",
+  ErrImagePull: "ImagePull",
+  CreateContainerConfigError: "ConfigError",
+};
+
 function podStatusLabel(pod: SimPod): string {
-  const crashing = pod.status.containerStatuses.some(
-    (cs) => cs.state.reason === "CrashLoopBackOff"
-  );
-  if (crashing) return "CrashLoop";
-  return pod.status.phase;
+  const status = podDisplayStatus(pod);
+  return SHORT_STATUS[status] ?? status;
 }
 
 // ─── Build RF nodes & edges from ClusterState ─────────────────────────────────

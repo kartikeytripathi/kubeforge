@@ -4,13 +4,14 @@ import { AppShell } from "@/components/AppShell";
 import { Providers } from "@/components/Providers";
 import { Analytics } from "@vercel/analytics/next";
 import { auth } from "@/auth";
+import { ALL_LABS, PHASES } from "@/lib/catalog";
 
 const BASE_URL = "https://kubeforge.kartikeytripathi.in";
 
 export const metadata: Metadata = {
   title: "KubeForge — Hands-on Kubernetes & EKS Learning",
   description:
-    "Learn Kubernetes and EKS by doing. 38 labs across 4 phases — real kubectl commands, in-browser cluster, automated verification. Free forever.",
+    `Learn Kubernetes and EKS by doing. ${ALL_LABS.length} labs across ${PHASES.length} phases — real kubectl commands, in-browser cluster, automated verification. Free forever.`,
   metadataBase: new URL(BASE_URL),
   openGraph: {
     type: "website",
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
     siteName: "KubeForge",
     title: "KubeForge — Hands-on Kubernetes & EKS Learning",
     description:
-      "Learn Kubernetes and EKS by doing. 38 labs across 4 phases — real kubectl commands, in-browser cluster, automated verification. Free forever.",
+      `Learn Kubernetes and EKS by doing. ${ALL_LABS.length} labs across ${PHASES.length} phases — real kubectl commands, in-browser cluster, automated verification. Free forever.`,
   },
   twitter: {
     card: "summary_large_image",

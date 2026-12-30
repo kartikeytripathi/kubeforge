@@ -40,6 +40,12 @@ import { verifyD10 } from "@/lib/verifiers/d10";
 import { verifyD11 } from "@/lib/verifiers/d11";
 import { verifyD12 } from "@/lib/verifiers/d12";
 import { verifyD13 } from "@/lib/verifiers/d13";
+import { verifyT1 } from "./t1";
+import { verifyT2 } from "./t2";
+import { verifyT3 } from "./t3";
+import { verifyT4 } from "./t4";
+import { verifyT5 } from "./t5";
+import { verifyT6 } from "./t6";
 import type { VerifierFn } from "./types";
 
 export const VERIFIERS: Record<string, VerifierFn> = {
@@ -61,6 +67,12 @@ export const VERIFIERS: Record<string, VerifierFn> = {
   b8: verifyB8,
   b9: verifyB9,
   b10: verifyB10,
+  t1: verifyT1,
+  t2: verifyT2,
+  t3: verifyT3,
+  t4: verifyT4,
+  t5: verifyT5,
+  t6: verifyT6,
   c1: verifyC1,
   c2: verifyC2,
   c3: verifyC3,

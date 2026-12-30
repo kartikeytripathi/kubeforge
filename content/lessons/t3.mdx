@@ -1,0 +1,51 @@
+---
+title: "Troubleshooting: Pending from resource requests"
+phase: "T"
+lessonId: "t3"
+---
+
+## Pending means "not scheduled yet"
+
+A pod is **Pending** until the scheduler picks a node for it and the kubelet starts its containers. If it stays Pending, the scheduler is telling you why in the pod's events:
+
+```
+kubectl describe pod analytics-worker
+...
+Events:
+  Warning  FailedScheduling  0/2 nodes are available: 2 Insufficient cpu.
+```
+
+Read the message as a tally: of 2 nodes, how many were ruled out, and for what reason.
+
+## Requests are reservations
+
+The scheduler places pods by their **requests**, not by what they actually use. A node with 2 CPUs can hold pods whose CPU requests add up to 2 CPUs (minus what the system reserves), even if they are all idle.
+
+| Field | Used by | Effect |
+|---|---|---|
+| `requests.cpu` | Scheduler | Space reserved on the node; the pod can't schedule if no node has that much free |
+| `limits.cpu` | Kubelet | Ceiling; above it the container is throttled |
+| `requests.memory` | Scheduler | Same as CPU |
+| `limits.memory` | Kubelet | Above it the container is OOMKilled |
+
+A request bigger than any single node's allocatable capacity can **never** schedule, however many nodes you add.
+
+## Finding the numbers
+
+- `kubectl describe node <name>`: `Allocatable` and `Allocated resources`
+- `kubectl top pod`: what the pod actually uses (needs metrics-server)
+
+Size requests from observed usage plus headroom, and keep `requests ≤ limits`; the API server rejects a pod whose request is larger than its limit.
+
+## Other FailedScheduling reasons
+
+| Message | Meaning |
+|---|---|
+| `Insufficient cpu` / `Insufficient memory` | Requests don't fit |
+| `had untolerated taint(s)` | Taints: see the next lab |
+| `didn't match Pod's node affinity/selector` | `nodeSelector` / affinity matches no node |
+| `unbound immediate PersistentVolumeClaims` | Storage isn't ready |
+
+## Further reading
+
+- [Resource management for pods and containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)
