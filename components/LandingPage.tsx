@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ALL_LABS, PHASES } from "@/lib/catalog";
 import { LAB_MINUTES } from "@/lib/lab-minutes";
 import { PhaseCover } from "./PhaseCover";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 /**
  * Where to land after signing in: the protected page that sent the visitor here
@@ -47,7 +48,7 @@ function SignInButton({ look = "ember", label = "Sign in with GitHub" }: { look?
 
 function Tag({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-block bg-k8s-tint px-2 py-1 font-mono text-[11px] tracking-[0.08em] text-k8s-deep">{children}</span>
+    <span className="inline-block bg-lp-tag-bg px-2 py-1 font-mono text-[11px] tracking-[0.08em] text-lp-tag-ink">{children}</span>
   );
 }
 
@@ -93,13 +94,13 @@ const FAQS = [
   { q: "Is it free?", a: "Yes. No credit card and no premium tier. Sign in with GitHub to save progress." },
 ];
 
-const lineColor = (k: string) => (k === "True" ? "text-[#1e8a52]" : k === "False" ? "text-[#b4441c]" : "text-k8s-deep");
+const lineColor = (k: string) => (k === "True" ? "text-[#1e8a52]" : k === "False" ? "text-[#b4441c]" : "text-lp-tag-ink");
 
 export function LandingPage() {
   return (
-    <div className="bg-paper text-[#1c1c1c]">
+    <div className="bg-lp-bg text-lp-ink transition-colors duration-300">
       <section
-        className="overflow-hidden bg-helm px-6 text-white sm:px-8"
+        className="overflow-hidden bg-lp-hero px-6 text-white sm:px-8"
         style={{
           backgroundImage:
             "linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px)",
@@ -108,7 +109,8 @@ export function LandingPage() {
       >
         <header className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-4 py-5">
           <span className="font-display text-2xl font-semibold">kubeforge</span>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-3">
+            <ThemeSwitch />
             <SignInButton look="header" label="Sign in" />
           </div>
         </header>
@@ -133,18 +135,18 @@ export function LandingPage() {
           <p className="mt-5 font-mono text-xs tracking-[0.06em] text-white/80">CKA · CKAD · EKS · NOTHING TO INSTALL</p>
 
           <div aria-hidden="true" className="relative mx-auto mt-12 h-[400px] max-w-[1000px]">
-            <div className="absolute left-[4%] top-28 hidden w-72 -rotate-[7deg] rounded-[22px] bg-white p-5 text-left text-[#1c1c1c] shadow-[0_20px_50px_rgb(5_12_35/0.4)] md:block">
+            <div className="absolute left-[4%] top-28 hidden w-72 -rotate-[7deg] rounded-[22px] bg-lp-card p-5 text-left text-lp-ink shadow-[0_20px_50px_rgb(5_12_35/0.4)] md:block">
               <p className="font-mono text-[11px] text-[#7a3fd1]">PHASE T · TROUBLESHOOTING</p>
               <p className="mb-4 mt-1.5 font-display text-[22px] leading-tight">ImagePullBackOff: the tag that never existed.</p>
-              <div className="flex h-28 items-end gap-2 border-b border-[#e5e7eb]">
+              <div className="flex h-28 items-end gap-2 border-b border-lp-line">
                 {[["20%", "#dce6fb"], ["38%", "#dce6fb"], ["62%", "#f4b183"], ["90%", "#e8822a"]].map(([h, c]) => (
                   <div key={h} className="flex-1 rounded-t" style={{ height: h, background: c }} />
                 ))}
               </div>
-              <p className="mt-2 font-mono text-[11px] text-[#6b6b6b]">back-off 10s → 20s → 40s → 80s</p>
+              <p className="mt-2 font-mono text-[11px] text-lp-muted">back-off 10s → 20s → 40s → 80s</p>
             </div>
 
-            <div className="absolute right-[4%] top-28 hidden w-72 rotate-[7deg] rounded-[22px] bg-white p-5 text-left text-[#1c1c1c] shadow-[0_20px_50px_rgb(5_12_35/0.4)] md:block">
+            <div className="absolute right-[4%] top-28 hidden w-72 rotate-[7deg] rounded-[22px] bg-lp-card p-5 text-left text-lp-ink shadow-[0_20px_50px_rgb(5_12_35/0.4)] md:block">
               <p className="font-mono text-[11px] text-[#157e84]">PHASE D · EKS</p>
               <p className="mb-4 mt-1.5 font-display text-[22px] leading-tight">Configure Karpenter NodePools.</p>
               <div className="grid grid-cols-4 gap-1.5">
@@ -157,21 +159,21 @@ export function LandingPage() {
                         ? { background: "#cdebec", borderColor: "#7fc3c6" }
                         : i < 9
                           ? { background: "#157e84", borderColor: "#157e84" }
-                          : { background: "#fff", borderColor: "#d9dde3" }
+                          : { background: "var(--lp-card)", borderColor: "var(--lp-line)" }
                     }
                   />
                 ))}
               </div>
-              <p className="mt-2.5 font-mono text-[11px] text-[#6b6b6b]">spot 7 · on-demand 2 · consolidating</p>
+              <p className="mt-2.5 font-mono text-[11px] text-lp-muted">spot 7 · on-demand 2 · consolidating</p>
             </div>
 
-            <div className="absolute left-1/2 top-0 w-[min(420px,100%)] -translate-x-1/2 rounded-[26px] bg-white p-3.5 text-left text-[#1c1c1c] shadow-[0_24px_60px_rgb(5_12_35/0.5)]">
-              <div className="flex flex-col items-center gap-3.5 rounded-2xl bg-[#f5f6f8] px-5 py-5">
-                <span className="self-start font-mono text-[11px] text-[#6b6b6b]">LAB B2 · PODS STUCK PENDING</span>
+            <div className="absolute left-1/2 top-0 w-[min(420px,100%)] -translate-x-1/2 rounded-[26px] bg-lp-card p-3.5 text-left text-lp-ink shadow-[0_24px_60px_rgb(5_12_35/0.5)]">
+              <div className="flex flex-col items-center gap-3.5 rounded-2xl bg-lp-panel px-5 py-5">
+                <span className="self-start font-mono text-[11px] text-lp-muted">LAB B2 · PODS STUCK PENDING</span>
                 <div className="flex w-full gap-2.5">
                   {["node-0", "node-1"].map((n) => (
-                    <div key={n} className="flex-1 rounded-[10px] border border-[#d9dde3] bg-white p-2.5">
-                      <p className="mb-2 font-mono text-[10px] text-[#6b6b6b]">{n} · 2000m</p>
+                    <div key={n} className="flex-1 rounded-[10px] border border-lp-line bg-lp-card p-2.5">
+                      <p className="mb-2 font-mono text-[10px] text-lp-muted">{n} · 2000m</p>
                       <div className="flex h-7 gap-1">
                         <div className="flex-[3] rounded-[5px] bg-k8s" />
                         <div className="flex-1 rounded-[5px] border border-dashed border-[#c5cbd5]" />
@@ -185,8 +187,8 @@ export function LandingPage() {
                 <span className="font-mono text-[11px] text-[#b4441c]">0/2 nodes are available: Insufficient cpu</span>
               </div>
               <div className="flex flex-wrap gap-2 px-1 pb-1 pt-3">
-                <span className="rounded-full border border-[#e5e7eb] px-3 py-1.5 text-xs text-[#4a4a4a]">↳ Show a hint</span>
-                <span className="rounded-full border border-[#e5e7eb] px-3 py-1.5 text-xs text-[#4a4a4a]">↳ Open the editor</span>
+                <span className="rounded-full border border-lp-line px-3 py-1.5 text-xs text-lp-soft">↳ Show a hint</span>
+                <span className="rounded-full border border-lp-line px-3 py-1.5 text-xs text-lp-soft">↳ Open the editor</span>
                 <span className="ml-auto rounded-full bg-k8s px-3.5 py-1.5 text-xs font-semibold text-white">Verify</span>
               </div>
             </div>
@@ -198,19 +200,19 @@ export function LandingPage() {
         <div className="mx-auto max-w-[1120px] text-center">
           <Tag>THE CURRICULUM</Tag>
           <h2 className="mb-11 mt-3.5 font-display text-[clamp(34px,4vw,46px)] font-semibold tracking-tight">Choose where to start</h2>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] rounded border border-[#e5e7eb] bg-white text-left">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] rounded border border-lp-line bg-lp-card text-left">
             {PHASES.map((phase) => {
               const minutes = phase.labs.reduce((s, l) => s + (LAB_MINUTES[l.id] ?? 0), 0);
               return (
-                <div key={phase.id} className="flex flex-col gap-3 border-r border-[#eef0f3] px-5 py-6">
+                <div key={phase.id} className="flex flex-col gap-3 border-r border-lp-line-soft px-5 py-6">
                   <PhaseCover phaseId={phase.id} />
-                  <span className="self-start bg-k8s-tint px-1.5 py-0.5 font-mono text-[10.5px] tracking-[0.05em] text-k8s-deep">
+                  <span className="self-start bg-lp-tag-bg px-1.5 py-0.5 font-mono text-[10.5px] tracking-[0.05em] text-lp-tag-ink">
                     {phase.labs.length} LABS · {minutes} MIN
                   </span>
                   <h3 className="text-base font-semibold">{phase.title.replace(" — ", " · ")}</h3>
                   <ul className="space-y-1.5">
                     {phase.labs.slice(0, 3).map((lab) => (
-                      <li key={lab.id} className="flex gap-2 text-[13px] leading-snug text-[#4a4a4a]">
+                      <li key={lab.id} className="flex gap-2 text-[13px] leading-snug text-lp-soft">
                         <span aria-hidden="true" className="text-[#9ca3af]">✓</span>
                         {lab.title}
                       </li>
@@ -224,18 +226,18 @@ export function LandingPage() {
       </section>
 
       {ROWS.map((row, i) => (
-        <section key={row.tag} className="border-t border-[#eef0f3] px-6 py-14 sm:px-8">
+        <section key={row.tag} className="border-t border-lp-line-soft px-6 py-14 sm:px-8">
           <div className={`mx-auto flex max-w-[1000px] flex-wrap items-center gap-x-[72px] gap-y-10 ${i % 2 ? "flex-row-reverse" : ""}`}>
             <div className="flex min-w-0 flex-[1_1_360px] flex-col items-start gap-3.5">
               <Tag>{row.tag}</Tag>
               <h2 className="font-display text-4xl font-semibold leading-[1.08] tracking-tight">{row.title}</h2>
-              <p className="text-base leading-relaxed text-[#555]">{row.body}</p>
+              <p className="text-base leading-relaxed text-lp-muted">{row.body}</p>
             </div>
-            <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-2.5 rounded-3xl border border-[#e5e7eb] bg-white p-6">
+            <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-2.5 rounded-3xl border border-lp-line bg-lp-card p-6">
               {row.lines.map(([k, v]) => (
-                <div key={v} className="flex items-center gap-3 rounded-xl border border-[#eef0f3] px-3.5 py-3 text-sm">
+                <div key={v} className="flex items-center gap-3 rounded-xl border border-lp-line-soft px-3.5 py-3 text-sm">
                   <span className={`min-w-16 font-mono text-xs ${lineColor(k)}`}>{k}</span>
-                  <span className="text-[#333]">{v}</span>
+                  <span className="text-lp-ink">{v}</span>
                 </div>
               ))}
             </div>
@@ -243,18 +245,18 @@ export function LandingPage() {
         </section>
       ))}
 
-      <section className="border-t border-[#eef0f3] px-6 py-14 sm:px-8">
+      <section className="border-t border-lp-line-soft px-6 py-14 sm:px-8">
         <div className="mx-auto grid max-w-[1000px] gap-8 md:grid-cols-3">
           {FAQS.map((f) => (
             <div key={f.q} className="space-y-2">
               <h3 className="font-display text-xl font-semibold">{f.q}</h3>
-              <p className="leading-relaxed text-[#555]">{f.a}</p>
+              <p className="leading-relaxed text-lp-muted">{f.a}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="bg-helm-deep px-6 py-20 text-center text-white sm:px-8">
+      <section className="bg-lp-foot px-6 py-20 text-center text-white sm:px-8">
         <h2 className="font-display text-[clamp(36px,5vw,52px)] font-semibold tracking-tight">
           KubeForge: {ALL_LABS.length} labs, nothing to install.
         </h2>

@@ -29,6 +29,53 @@ html {
   color-scheme: dark;
 }
 
+/* Landing page colours. Day is the light editorial page; night swaps every surface
+   for a dark one. Set by the theme switch on the landing page (data-theme="night"). */
+:root {
+  --lp-bg: #fafafa;
+  --lp-ink: #1c1c1c;
+  --lp-muted: #555555;
+  --lp-soft: #4a4a4a;
+  --lp-card: #ffffff;
+  --lp-panel: #f5f6f8;
+  --lp-line: #e5e7eb;
+  --lp-line-soft: #eef0f3;
+  --lp-tag-bg: #dce6fb;
+  --lp-tag-ink: #1f4fc0;
+  --lp-hero: #1f3c88;
+  --lp-foot: #152a63;
+}
+
+[data-theme="night"] {
+  --lp-bg: #0d0e10;
+  --lp-ink: #ececec;
+  --lp-muted: #a9b0ba;
+  --lp-soft: #b7bdc6;
+  --lp-card: #17181b;
+  --lp-panel: #1f2125;
+  --lp-line: #2c2e33;
+  --lp-line-soft: #222428;
+  --lp-tag-bg: #1c2a4d;
+  --lp-tag-ink: #9dbaf5;
+  --lp-hero: #0d1733;
+  --lp-foot: #080e22;
+}
+
+@theme inline {
+  --color-lp-bg: var(--lp-bg);
+  --color-lp-ink: var(--lp-ink);
+  --color-lp-muted: var(--lp-muted);
+  --color-lp-soft: var(--lp-soft);
+  --color-lp-card: var(--lp-card);
+  --color-lp-panel: var(--lp-panel);
+  --color-lp-line: var(--lp-line);
+  --color-lp-line-soft: var(--lp-line-soft);
+  --color-lp-tag-bg: var(--lp-tag-bg);
+  --color-lp-tag-ink: var(--lp-tag-ink);
+  --color-lp-hero: var(--lp-hero);
+  --color-lp-foot: var(--lp-foot);
+}
+
 body {
   background-color: var(--color-surface-900);
   color: #e6edf3;

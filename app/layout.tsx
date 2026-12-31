@@ -46,7 +46,20 @@ export default async function RootLayout({
   const session = await auth();
 
   return (
-    <html lang="en" className={`dark ${fraunces.variable} ${figtree.variable} ${jetbrains.variable}`}>
+    <html
+      lang="en"
+      className={`dark ${fraunces.variable} ${figtree.variable} ${jetbrains.variable}`}
+      // data-theme is set by the script below before React hydrates.
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Apply the saved landing-page theme before first paint, so dark mode doesn't flash light. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("kubeforge:theme")==="night")document.documentElement.dataset.theme="night"}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <Providers session={session}>
           {session ? <AppShell>{children}</AppShell> : children}
