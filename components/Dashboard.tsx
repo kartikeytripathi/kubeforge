@@ -103,7 +103,7 @@ export function Dashboard() {
           </div>
           <Link
             href={`/lesson/${nextLab}`}
-            className="inline-flex min-h-12 items-center rounded-xl bg-k8s px-6 font-semibold text-white shadow-[0_3px_0_#173f99] transition-colors hover:bg-teal-700"
+            className="inline-flex min-h-12 items-center rounded-xl bg-ember px-6 font-semibold text-[#1c1c1c] shadow-[0_3px_0_#7a2a0e] transition-colors hover:bg-[#f4875a]"
           >
             {completedLabIds.length > 0 ? `Continue ${nextLab.toUpperCase()}` : "Start lab A1"}
           </Link>

@@ -21,14 +21,14 @@ function returnPath(): string {
   }
 }
 
-type Look = "white" | "blue" | "header";
+type Look = "ember" | "emberDark" | "header";
 
-function SignInButton({ look = "white", label = "Sign in with GitHub" }: { look?: Look; label?: string }) {
+function SignInButton({ look = "ember", label = "Sign in with GitHub" }: { look?: Look; label?: string }) {
   const [loading, setLoading] = useState(false);
   const style: Record<Look, string> = {
-    white: "min-h-12 px-6 text-base bg-white text-k8s-deep shadow-[0_3px_0_#1f4fc0] hover:bg-k8s-tint",
-    blue: "min-h-12 px-6 text-base bg-k8s text-white shadow-[0_3px_0_#173f99] hover:bg-teal-700",
-    header: "min-h-11 px-4 text-sm bg-white text-k8s-deep shadow-[0_3px_0_#1f4fc0] hover:bg-k8s-tint",
+    ember: "min-h-12 px-6 text-base bg-ember text-[#1c1c1c] shadow-[0_3px_0_#b4441c] hover:bg-[#f4875a]",
+    emberDark: "min-h-12 px-6 text-base bg-ember text-[#1c1c1c] shadow-[0_3px_0_#7a2a0e] hover:bg-[#f4875a]",
+    header: "min-h-11 px-4 text-sm bg-white text-helm shadow-[0_3px_0_#0e1d45] hover:bg-k8s-tint",
   };
   return (
     <button
@@ -99,7 +99,7 @@ export function LandingPage() {
   return (
     <div className="bg-paper text-[#1c1c1c]">
       <section
-        className="overflow-hidden bg-k8s px-6 text-white sm:px-8"
+        className="overflow-hidden bg-helm px-6 text-white sm:px-8"
         style={{
           backgroundImage:
             "linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px)",
@@ -122,10 +122,10 @@ export function LandingPage() {
             every fix is checked automatically.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <SignInButton look="white" label="Start the first lab" />
+            <SignInButton look="ember" label="Start the first lab" />
             <a
               href="#curriculum"
-              className="inline-flex min-h-12 items-center rounded-xl bg-[#2457c7] px-6 font-semibold text-white shadow-[0_3px_0_#173f99] hover:bg-[#1f4fc0]"
+              className="inline-flex min-h-12 items-center rounded-xl border border-white/40 px-6 font-semibold text-white hover:bg-white/10"
             >
               See the curriculum
             </a>
@@ -133,7 +133,7 @@ export function LandingPage() {
           <p className="mt-5 font-mono text-xs tracking-[0.06em] text-white/80">CKA · CKAD · EKS · NOTHING TO INSTALL</p>
 
           <div aria-hidden="true" className="relative mx-auto mt-12 h-[400px] max-w-[1000px]">
-            <div className="absolute left-[4%] top-28 hidden w-72 -rotate-[7deg] rounded-[22px] bg-white p-5 text-left text-[#1c1c1c] shadow-[0_20px_50px_rgb(10_30_90/0.25)] md:block">
+            <div className="absolute left-[4%] top-28 hidden w-72 -rotate-[7deg] rounded-[22px] bg-white p-5 text-left text-[#1c1c1c] shadow-[0_20px_50px_rgb(5_12_35/0.4)] md:block">
               <p className="font-mono text-[11px] text-[#7a3fd1]">PHASE T · TROUBLESHOOTING</p>
               <p className="mb-4 mt-1.5 font-display text-[22px] leading-tight">ImagePullBackOff: the tag that never existed.</p>
               <div className="flex h-28 items-end gap-2 border-b border-[#e5e7eb]">
@@ -144,7 +144,7 @@ export function LandingPage() {
               <p className="mt-2 font-mono text-[11px] text-[#6b6b6b]">back-off 10s → 20s → 40s → 80s</p>
             </div>
 
-            <div className="absolute right-[4%] top-28 hidden w-72 rotate-[7deg] rounded-[22px] bg-white p-5 text-left text-[#1c1c1c] shadow-[0_20px_50px_rgb(10_30_90/0.25)] md:block">
+            <div className="absolute right-[4%] top-28 hidden w-72 rotate-[7deg] rounded-[22px] bg-white p-5 text-left text-[#1c1c1c] shadow-[0_20px_50px_rgb(5_12_35/0.4)] md:block">
               <p className="font-mono text-[11px] text-[#157e84]">PHASE D · EKS</p>
               <p className="mb-4 mt-1.5 font-display text-[22px] leading-tight">Configure Karpenter NodePools.</p>
               <div className="grid grid-cols-4 gap-1.5">
@@ -165,7 +165,7 @@ export function LandingPage() {
               <p className="mt-2.5 font-mono text-[11px] text-[#6b6b6b]">spot 7 · on-demand 2 · consolidating</p>
             </div>
 
-            <div className="absolute left-1/2 top-0 w-[min(420px,100%)] -translate-x-1/2 rounded-[26px] bg-white p-3.5 text-left text-[#1c1c1c] shadow-[0_24px_60px_rgb(10_30_90/0.35)]">
+            <div className="absolute left-1/2 top-0 w-[min(420px,100%)] -translate-x-1/2 rounded-[26px] bg-white p-3.5 text-left text-[#1c1c1c] shadow-[0_24px_60px_rgb(5_12_35/0.5)]">
               <div className="flex flex-col items-center gap-3.5 rounded-2xl bg-[#f5f6f8] px-5 py-5">
                 <span className="self-start font-mono text-[11px] text-[#6b6b6b]">LAB B2 · PODS STUCK PENDING</span>
                 <div className="flex w-full gap-2.5">
@@ -254,14 +254,14 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="bg-[#0f1a33] px-6 py-20 text-center text-white sm:px-8">
+      <section className="bg-helm-deep px-6 py-20 text-center text-white sm:px-8">
         <h2 className="font-display text-[clamp(36px,5vw,52px)] font-semibold tracking-tight">
           KubeForge: {ALL_LABS.length} labs, nothing to install.
         </h2>
         <p className="mx-auto mb-7 mt-4 max-w-[520px] text-[17px] leading-relaxed text-[#c7d0e2]">
           Start with a pod that won’t start. Finish by reviving a whole EKS shop.
         </p>
-        <SignInButton look="blue" label="Start the first lab" />
+        <SignInButton look="emberDark" label="Start the first lab" />
         <p className="mt-12 text-[13px] text-[#8c98b3]">
           <a href="/privacy" className="text-[#8c98b3] underline hover:text-white">Privacy</a> ·{" "}
           <a href="/tos" className="text-[#8c98b3] underline hover:text-white">Terms</a>

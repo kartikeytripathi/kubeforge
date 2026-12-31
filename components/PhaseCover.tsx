@@ -5,36 +5,36 @@ import type { CSSProperties } from "react";
 const COVERS: Record<string, { title: string; paper: string; edge: string; ink: string; art: CSSProperties }> = {
   A: {
     title: "Foundations",
-    paper: "#b9dfc4",
-    edge: "#8cc59d",
+    paper: "#8fc4a0",
+    edge: "#5f9a72",
     ink: "#163b22",
     art: { backgroundImage: "radial-gradient(circle, rgb(0 0 0 / 0.35) 4px, transparent 5px)", backgroundSize: "22px 22px" },
   },
   B: {
     title: "Production",
-    paper: "#f7d46b",
-    edge: "#ddb43a",
+    paper: "#e9bd45",
+    edge: "#b88f1c",
     ink: "#3b2e05",
     art: { backgroundImage: "linear-gradient(90deg, rgb(0 0 0 / 0.3) 10px, transparent 10px)", backgroundSize: "18px 100%" },
   },
   T: {
     title: "Trouble­shooting",
-    paper: "#f2a48c",
-    edge: "#d97f63",
+    paper: "#e5835f",
+    edge: "#b45a3a",
     ink: "#4a1607",
     art: { backgroundImage: "repeating-linear-gradient(135deg, rgb(0 0 0 / 0.3) 0 6px, transparent 6px 14px)" },
   },
   C: {
     title: "Advanced",
-    paper: "#c9b8f0",
-    edge: "#a28ad9",
+    paper: "#a995dd",
+    edge: "#7b63b8",
     ink: "#2a1757",
     art: { backgroundImage: "linear-gradient(0deg, rgb(0 0 0 / 0.3) 2px, transparent 2px)", backgroundSize: "100% 12px" },
   },
   D: {
     title: "EKS deep track",
-    paper: "#9fd2ea",
-    edge: "#6fb4d4",
+    paper: "#73b6d6",
+    edge: "#4a8db0",
     ink: "#082e40",
     art: {
       backgroundImage:

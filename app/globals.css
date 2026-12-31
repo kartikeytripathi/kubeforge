@@ -1,8 +1,9 @@
 @import "tailwindcss";
 @import "@xterm/xterm/css/xterm.css";
 
-/* Editorial: a light marketing page in Kubernetes blue with serif headlines; inside the
-   app, a quiet neutral dark with the same blue as the one accent. */
+/* Editorial: helm navy (Kubernetes is Greek for helmsman) with forge-ember calls to
+   action and serif headlines; inside the app, a quiet neutral dark with Kubernetes blue
+   for links and progress, and ember for the one main action. */
 @theme {
   --color-surface-900: #111213;
   --color-surface-800: #191a1c;
@@ -15,6 +16,10 @@
   --color-k8s-deep: #1f4fc0;
   --color-k8s-tint: #dce6fb;
   --color-paper: #fafafa;
+  --color-helm: #1f3c88;
+  --color-helm-deep: #152a63;
+  --color-ember: #f0703a;
+  --color-ember-deep: #b4441c;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
