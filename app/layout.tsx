@@ -5,11 +5,13 @@ import { Providers } from "@/components/Providers";
 import { Analytics } from "@vercel/analytics/next";
 import { auth } from "@/auth";
 import { ALL_LABS, PHASES } from "@/lib/catalog";
-import { Figtree, Fraunces, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
-const fraunces = Fraunces({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-fraunces", display: "swap" });
-const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-figtree", display: "swap" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["500"], variable: "--font-jetbrains", display: "swap" });
+// Bundled instead of fetched from Google Fonts at build time: that fetch fails on
+// Vercel's builders for these families. Latin subsets, SIL Open Font License.
+const fraunces = localFont({ src: "./fonts/fraunces-latin.woff2", weight: "500 700", variable: "--font-fraunces", display: "swap" });
+const figtree = localFont({ src: "./fonts/figtree-latin.woff2", weight: "400 600", variable: "--font-figtree", display: "swap" });
+const jetbrains = localFont({ src: "./fonts/jetbrains-mono-latin.woff2", weight: "500", variable: "--font-jetbrains", display: "swap" });
 
 const BASE_URL = "https://kubeforge.kartikeytripathi.in";
 
