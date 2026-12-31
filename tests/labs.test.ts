@@ -4,6 +4,8 @@
  * For each lab verifies:
  *  1. Broken starter YAML → at least one objective fails
  *  2. Solution YAML       → all objectives pass
+ *  3. Solution applied over the starter (what the editor does, since it applies every
+ *     edit) → all objectives pass, so no lab can deadlock once the starter has run
  *
  * Run with: pnpm test
  */
@@ -73,6 +75,17 @@ describe("Lab suite", () => {
         expect(
           failed,
           `Solution fails objectives: ${failed.map((r) => `${r.id} — ${r.hint ?? r.description}`).join(" | ")}`
+        ).toHaveLength(0);
+      });
+
+      it("solution passes when applied over the starter", () => {
+        const sim = buildSim(hidden, lab.starterYaml);
+        sim.apply(lab.solution);
+        for (let i = 0; i < TICKS; i++) sim.tick();
+        const failed = verifier(sim, lab.solution).filter((r) => !r.passed);
+        expect(
+          failed,
+          `Solution over starter fails: ${failed.map((r) => `${r.id} — ${r.hint ?? r.description}`).join(" | ")}`
         ).toHaveLength(0);
       });
     });
