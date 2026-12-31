@@ -205,6 +205,16 @@ export function ClusterCanvas({ clusterState }: Props) {
           elementsSelectable={false}
           zoomOnDoubleClick={false}
           proOptions={{ hideAttribution: true }}
+          // The canvas is display-only, so it needs no keyboard shortcuts. React Flow's
+          // shortcuts call preventDefault on window keydown unless focus is in an input,
+          // textarea or contenteditable element. In Chromium, Monaco takes input through a
+          // plain <div> (EditContext), so Space, the pan key, never reached the YAML editor.
+          panActivationKeyCode={null}
+          selectionKeyCode={null}
+          multiSelectionKeyCode={null}
+          zoomActivationKeyCode={null}
+          deleteKeyCode={null}
+          disableKeyboardA11y
         >
           <Background color="#2d333b" gap={16} size={1} />
           <Controls showInteractive={false} />

@@ -34,7 +34,7 @@ test.describe("Exam mode", () => {
 
     // Solve task 1, open task 2 without solving it, leave 3 and 4 unopened.
     await addListVerb(page);
-    await expect(page.locator(".monaco-editor:visible .view-line", { hasText: "verbs:" })).toContainText("list");
+    await expect(page.locator(".monaco-editor:visible .view-line", { hasText: "verbs:" })).toContainText(`"get", "list"`);
     await page.waitForTimeout(1500); // edits apply after a 500 ms debounce, then the cluster settles
     await page.getByRole("button", { name: "Task 2" }).click();
     await expect(page.locator(".monaco-editor:visible")).toHaveCount(1, { timeout: 20_000 });
