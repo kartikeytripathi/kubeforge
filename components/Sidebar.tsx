@@ -102,7 +102,7 @@ export function Sidebar() {
                 className={`
                   flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors
                   ${active
-                    ? "bg-teal-600/20 text-teal-400"
+                    ? "bg-k8s/15 text-[#9dbaf5]"
                     : "text-gray-400 hover:bg-surface-700 hover:text-white"
                   }
                 `}
@@ -149,7 +149,7 @@ export function Sidebar() {
               key={item.href}
               href={item.href}
               className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-medium transition-colors ${
-                active ? "text-teal-400" : "text-gray-500 hover:text-gray-300"
+                active ? "text-[#9dbaf5]" : "text-gray-500 hover:text-gray-300"
               }`}
             >
               {item.icon}

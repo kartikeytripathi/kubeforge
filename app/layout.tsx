@@ -5,6 +5,11 @@ import { Providers } from "@/components/Providers";
 import { Analytics } from "@vercel/analytics/next";
 import { auth } from "@/auth";
 import { ALL_LABS, PHASES } from "@/lib/catalog";
+import { Figtree, Fraunces, JetBrains_Mono } from "next/font/google";
+
+const fraunces = Fraunces({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-fraunces", display: "swap" });
+const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-figtree", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["500"], variable: "--font-jetbrains", display: "swap" });
 
 const BASE_URL = "https://kubeforge.kartikeytripathi.in";
 
@@ -39,7 +44,7 @@ export default async function RootLayout({
   const session = await auth();
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className={`dark ${fraunces.variable} ${figtree.variable} ${jetbrains.variable}`}>
       <body>
         <Providers session={session}>
           {session ? <AppShell>{children}</AppShell> : children}

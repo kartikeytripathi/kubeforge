@@ -9,8 +9,8 @@ export function TopNav() {
   return (
     <header className="sticky top-0 z-50 flex h-14 items-center justify-between border-b border-surface-600 bg-surface-900/90 px-4 backdrop-blur">
       <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-        <KubeForgeIcon className="h-7 w-7 text-teal-600" />
-        <span className="text-lg font-bold tracking-tight text-white">KubeForge</span>
+        <KubeForgeIcon className="h-7 w-7 text-k8s" />
+        <span className="font-display text-xl font-semibold text-white">kubeforge</span>
       </Link>
 
       <div className="flex items-center gap-4">
